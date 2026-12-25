@@ -263,6 +263,9 @@ def test_evaluation_script_compares_all_systems(tmp_path):
     for scheme in trainer.SCHEMES:
         trainer.save(tmp_path / f"{scheme}.pt", trainer.Transceiver(scheme, CONFIG.training),
                      CONFIG.training)
+    # The control has another number of bits than the others, as in the low SINR training
+    more = replace(CONFIG.training, bits_per_symbol=6)
+    trainer.save(tmp_path / "adaptive_6bit.pt", trainer.Transceiver("adaptive", more), more)
     small = ["--models", tmp_path, "--devices", "4", "--sinr", "10"]
     for check, extra in (("rate", ["--split", "held_out"]), ("coded", ["--speeds", "3"]),
                          ("radio", ["--speeds", "3"]), ("calibration", ["--speeds", "3"]), ("signal", ["--speeds", "3"]),
@@ -272,7 +275,20 @@ def test_evaluation_script_compares_all_systems(tmp_path):
             [sys.executable, root / "scripts" / "evaluate_waveforms.py", check, *small, *extra],
             capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(root / "src")})
         assert result.returncode == 0, result.stderr
-        assert "adaptive" in result.stdout or check == "coded"
+        assert "adaptive" in result.stdout
+        assert "adaptive/adaptive_6bit" in result.stdout or check not in ("rate", "coded")
+
+
+def test_training_script_uses_the_low_sinr_settings(tmp_path):
+    root = Path(__file__).parents[1]
+    for extra, name, bits in (([], "adaptive.pt", 4), (["--bits", "6"], "adaptive_6bit.pt", 6)):
+        subprocess.run([sys.executable, root / "scripts" / "train_waveforms.py", "adaptive",
+                        "--low-sinr", "--steps", "1", "1", "--output", tmp_path, *extra],
+                       check=True, env={**os.environ, "PYTHONPATH": str(root / "src")})
+        model, settings = trainer.load(tmp_path / name, type(CONFIG.training))
+        assert model.bits == bits
+        # The standard signal must not need more bits than the learned one has
+        assert settings.sinr_db[1] <= settings.standard_64qam_sinr_db
 
 
 def test_extreme_network_output_keeps_the_gradient_finite():

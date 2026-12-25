@@ -38,6 +38,9 @@ RUNS = {
     "link_16qam": ["check_standard_link.py", "16qam"],
     "link_64qam": ["check_standard_link.py", "64qam"],
     "link_dft_s_ofdm": ["check_standard_link.py", "dft_s_ofdm"],
+    **{f"baseline_{speed}mps": ["check_baseline.py", speed] for speed in ("3", "30", "100")},
+    **{f"baseline_{speed}mps_no_phase_noise": ["check_baseline.py", speed, "--no-phase-noise"]
+       for speed in ("3", "30", "100")},
 }
 NETWORK_RUNS = {
     "standard_choice_slow": ["check_standard_choice.py", "--speeds", "0", "3"],

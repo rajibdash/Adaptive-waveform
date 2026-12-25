@@ -1,0 +1,5 @@
+# Author: Rajib Dash
+# Changes to training.yaml for waveforms that serve only a weak signal. With 6 bits for each
+# grid position, every bit is very uncertain there, and the real code loses the gain.
+bits_per_symbol: 4         # 16 signal points, like 16QAM
+sinr_db: [-5.0, 7.5]       # Above 7.5 dB the standard signal changes to 64QAM

@@ -10,6 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import torch
+import yaml
 
 from adaptive_waveform.config import load_config
 from adaptive_waveform.link.simulate import link_config
@@ -23,21 +24,36 @@ def main():
     parser.add_argument("scheme", choices=SCHEMES)
     parser.add_argument("--steps", type=int, nargs=2, metavar=("NORMAL", "ROBUST"),
                         help="instead of the values in training.yaml")
+    parser.add_argument("--low-sinr", action="store_true",
+                        help="train for a weak signal, with training_low_sinr.yaml")
+    parser.add_argument("--bits", type=int, choices=(2, 4, 6),
+                        help="bits per grid position, instead of the value in the settings. "
+                             "The number becomes part of the file name")
     parser.add_argument("--threads", type=int, default=1)
-    parser.add_argument("--output", type=Path, default=ROOT / "results" / "models")
+    parser.add_argument("--output", type=Path,
+                        help="default: results/models, or results/models_low_sinr")
     arguments = parser.parse_args()
     torch.set_num_threads(arguments.threads)
     torch.set_flush_denormal(True)  # Very small numbers are slow on some processors
 
     config = load_config(ROOT / "configs")
+    changes = {}
+    if arguments.low_sinr:
+        changes = yaml.safe_load((ROOT / "configs" / "training_low_sinr.yaml").read_text())
+    if arguments.bits:
+        changes["bits_per_symbol"] = arguments.bits
+    config = replace(config, training=replace(config.training, **changes))
     if arguments.steps:
         normal, robust = arguments.steps
         config = replace(config, training=replace(
             config.training, steps=normal,
             robust=replace(config.training.robust, steps=robust)))
     config = link_config(config, config.training.num_resource_blocks)
-    arguments.output.mkdir(parents=True, exist_ok=True)
-    path = arguments.output / f"{arguments.scheme}.pt"
+    folder = arguments.output or (
+        ROOT / "results" / ("models_low_sinr" if arguments.low_sinr else "models"))
+    folder.mkdir(parents=True, exist_ok=True)
+    name = arguments.scheme + (f"_{arguments.bits}bit" if arguments.bits else "")
+    path = folder / f"{name}.pt"
 
     def report(model, values):
         """Show the progress. A state that was kept is also saved."""

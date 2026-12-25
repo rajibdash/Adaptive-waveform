@@ -15,6 +15,8 @@ Four systems are compared, and all of them meet the same channels:
     fixed        one learned waveform, neural decoder
     adaptive     learned waveform that follows the channel, neural decoder
 
+A folder can also hold ``adaptive_6bit``, a control with more bits for each position.
+
 Needs PyTorch and the models from ``scripts/train_waveforms.py``.
 """
 
@@ -37,7 +39,8 @@ from adaptive_waveform.training.trainer import SCHEMES, load
 ROOT = Path(__file__).parents[1]
 SPLITS = ("training", "held_out", "unseen_profiles")
 # Block sizes for the coded test, in data bits per grid position
-EFFICIENCIES = np.arange(0.25, 4.76, 0.25)
+# The steps are finer for low rates, where one step is a larger share
+EFFICIENCIES = np.concatenate([np.arange(0.125, 2, 0.125), np.arange(2, 4.76, 0.25)])
 GROUP_RESOURCE_BLOCKS = 400  # Devices times resource blocks that are simulated at once
 
 
@@ -52,7 +55,10 @@ def print_rates(title, rates):
     # The same devices in each system, so the differences are compared device by device
     gains = []
     for name, reference in (("standard", "classical"), ("fixed", "standard"),
-                            ("adaptive", "standard"), ("adaptive", "fixed")):
+                            ("adaptive", "standard"), ("adaptive", "fixed"),
+                            ("adaptive_6bit", "standard"), ("adaptive", "adaptive_6bit")):
+        if name not in rates or reference not in rates:
+            continue
         mean, half = interval(rates[name] - rates[reference])
         base = rates[reference].mean()
         gains.append(f"{name}/{reference} {100 * mean / base:+.1f}% ±{100 * half / base:.1f}")
@@ -77,12 +83,17 @@ def check_rate(pairs, config, arguments):
 
 
 def check_coded(pairs, config, arguments):
-    """Delivered bits with real coding, at the best block size of each system."""
+    """Delivered bits with real coding.
+
+    First with one block size for all devices, the best one for each system. Then with the
+    best size for each device: what perfect link adaptation could reach.
+    """
     positions = config.system.num_ofdm_symbols * config.system.num_subcarriers
     sizes = [int(round(e * positions / 8)) * 8 for e in EFFICIENCIES]
     for speed in arguments.speeds:
         for sinr in arguments.sinr:
-            condition, delivered, notes = Condition(speed, arguments.delay, sinr), {}, []
+            condition = Condition(speed, arguments.delay, sinr)
+            delivered, adapted, notes = {}, {}, []
             for name, pair in pairs.items():
                 bits = evaluation.random_bits(pair, config, arguments.devices, 1)
                 llrs = evaluation.link_llrs(pair, bits, condition, config, 1).numpy()
@@ -92,10 +103,11 @@ def check_coded(pairs, config, arguments):
                                                  config.link.ldpc_iterations, 2)
                 good = np.array(fitting)[:, None] * ~failed / positions
                 best = good.mean(1).argmax()
-                delivered[name] = good[best]
+                delivered[name], adapted[name] = good[best], good.max(0)
                 notes.append(f"{fitting[best]} ({100 * failed[best].mean():.0f}%)")
             print_rates(f"{speed:g} m/s, {sinr:g} dB", delivered)
             print(f"    block size (failed blocks): {', '.join(notes)}", flush=True)
+            print_rates(f"{speed:g} m/s, {sinr:g} dB, best size for each device", adapted)
 
 
 def check_radio(pairs, config, arguments):
@@ -233,6 +245,8 @@ def main():
     pairs = {"classical": evaluation.Rule(config.training)}
     for scheme in SCHEMES:
         pairs[scheme], _ = load(arguments.models / f"{scheme}.pt", TrainingConfig)
+    if (control := arguments.models / "adaptive_6bit.pt").exists():
+        pairs["adaptive_6bit"], _ = load(control, TrainingConfig)
     CHECKS[arguments.check](pairs, config, arguments)
 
 

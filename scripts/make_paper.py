@@ -437,6 +437,8 @@ def values():
     for speed in (3, 30, 100):
         for title, (rate, gain) in rates(read(f"waveform_coded_{speed}mps")).items():
             sinr = re.search(r"(\d+) dB", title)[1]
+            if "best size" in title:
+                sinr += "_adapted"
             mean, half = gain["adaptive/standard"]
             found[f"coded_{speed}_{sinr}"] = f"{mean:+.1f}% (±{half:.1f})"
             found |= {f"coded_{name}_{speed}_{sinr}": f"{v:.2f}" for name, v in rate.items()}
