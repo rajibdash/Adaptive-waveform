@@ -23,7 +23,7 @@ dependencies = [
 # Sionna without its ray tracer, which this project does not use yet.
 sim = [
     "sionna-no-rt==2.2.1",
-    "torch==2.9.1",
+    "torch==2.13.0",
 ]
 # Only for scripts/make_figures.py
 plots = ["matplotlib>=3.10"]
