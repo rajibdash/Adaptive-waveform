@@ -1,0 +1,8 @@
+$ python scripts/evaluate_waveforms.py coded --speeds 3 --devices 400
+
+3 m/s, 5 dB: classical 0.641 standard 0.667 fixed 0.598 adaptive 0.634 | standard/classical +4.1% ±3.0, fixed/standard -10.5% ±7.5, adaptive/standard -5.0% ±5.2, adaptive/fixed +6.2% ±5.7
+    block size (failed blocks): 1008 (57%), 1008 (56%), 672 (40%), 840 (49%)
+3 m/s, 15 dB: classical 1.849 standard 2.015 fixed 2.096 adaptive 2.135 | standard/classical +9.0% ±4.0, fixed/standard +4.0% ±2.5, adaptive/standard +6.0% ±2.1, adaptive/fixed +1.8% ±3.0
+    block size (failed blocks): 1848 (33%), 2184 (38%), 2184 (36%), 2352 (39%)
+3 m/s, 25 dB: classical 3.225 standard 3.610 fixed 3.859 adaptive 3.883 | standard/classical +11.9% ±4.3, fixed/standard +6.9% ±2.9, adaptive/standard +7.6% ±3.0, adaptive/fixed +0.6% ±1.5
+    block size (failed blocks): 2520 (14%), 3192 (24%), 3192 (19%), 3192 (18%)

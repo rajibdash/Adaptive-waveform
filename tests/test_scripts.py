@@ -131,8 +131,27 @@ def test_results_are_saved_and_failures_reported(script, monkeypatch, tmp_path):
 
 def test_every_check_has_a_saved_result(script):
     results = script("make_results")
-    for name in results.RUNS:
+    for name in {**results.RUNS, **results.NETWORK_RUNS}:
         assert (results.OUTPUT / f"{name}.txt").exists(), name
+
+
+def test_paper_reads_rates_with_their_intervals(script):
+    line = ("training, 5 dB, all speeds: classical 1.579 adaptive 1.680 | "
+            "adaptive/fixed -0.2% ±0.5, adaptive/standard +3.6% ±0.3")
+    rate, gain = script("make_paper").rates(line)["training, 5 dB, all speeds"]
+    assert rate == {"classical": 1.579, "adaptive": 1.680}
+    assert gain == {"adaptive/fixed": (-0.2, 0.5), "adaptive/standard": (3.6, 0.3)}
+
+
+def test_paper_is_complete_and_uses_the_saved_results(script):
+    paper = script("make_paper")
+    page = paper.build()
+    # Neither an unfilled mark nor an unfinished text may reach the reader
+    assert "{{" not in page and "<!--" not in page
+    assert page.count("<svg") == page.count("<figure>") == 13
+    saved = (paper.RESULTS / "waveform_rate_training_15db.txt").read_text()
+    gain = paper.rates(saved)["training, 15 dB, all speeds"][1]["adaptive/standard"][0]
+    assert f"{gain:.1f}%" in page
 
 
 # --- Complete runs with few samples ----------------------------------------------------

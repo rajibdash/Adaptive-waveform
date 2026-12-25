@@ -1,0 +1,3 @@
+$ python scripts/evaluate_waveforms.py robustness --devices 60 --cases full_bandwidth
+
+full_bandwidth: classical 3.285 standard 3.681 fixed 3.822 adaptive 3.852 | standard/classical +12.0% ±1.7, fixed/standard +3.8% ±0.4, adaptive/standard +4.6% ±0.4, adaptive/fixed +0.8% ±0.1

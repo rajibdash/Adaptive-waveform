@@ -128,7 +128,7 @@
 ## AI/ML and model operation
 
 * **AI-01 · Blocker.** The neural encoder and decoder are trained, but only once, with one random seed and one antenna. The spread between training runs is unknown. *Close by:* WI-4, WI-5, WI-6.
-* **AI-02 · High.** The check for honest soft bits (calibration) exists, but has not been run on trained networks. *Close by:* WI-4.
+* **AI-02 · High.** The soft bits are honest, but the gain of the learned waveforms disappears at 5 dB SINR with the real code, and all networks fail when the delay spread is assumed far too low. *Close by:* WI-4.
 * **AI-03 · High.** Processing time, memory and energy are estimated by hand only. *Close by:* WI-4, WI-11.
 * **AI-04 · Medium.** Rounding to 8 bits for real-time use is not studied. *Close by:* WI-11.
 * **AI-05 · Medium.** There is no model registry, release check, drift monitor or signed model file. *Close by:* WI-12.

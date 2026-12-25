@@ -14,7 +14,7 @@
 
 **Purpose**: AI dynamically constructs context-aware OFDM-based waveforms over the air (OTA), depending on real-time multipath profiles and mobility indexes, going beyond fixed OFDM configurations as baseline.
 
-**Status**: The current research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent, the standard 5G link and trained neural encoders and decoders exist. In simulation, the learned waveform that follows the channel delivers 4 to 10% more data than the best standard signal with an equal decoder. This is one training run with one antenna, and no radio test.
+**Status**: The current research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent, the standard 5G link and trained neural encoders and decoders exist. In simulation with the real 5G code, the learned waveform delivers 3 to 9% more data than the best standard signal at 15 and 25 dB SINR. At 5 dB no gain is shown. This is one training run with one antenna, and no radio test.
 
 # Contents
 
@@ -253,10 +253,11 @@ All results come from this repository's simulations and calculations. None is fr
 
 **Learned waveform**
 
-The training is finished. All values come from the complete simulator, averaged over 39 channels (three profiles, 0 to 100 m/s). They count the bits that an ideal code could deliver. The uncertainty is at most ±0.5 percentage points.
+The training is finished. All values come from the complete simulator, averaged over 39 channels (three profiles, 0 to 100 m/s). Unless stated otherwise, they count the bits that an *ideal* code could deliver, with an uncertainty of at most ±0.5 percentage points.
 
 * **Adaptive waveform instead of the best standard signal, both with a neural decoder:** 3.6% more data at 5 dB SINR, 6.5% at 15 dB, 9.5% at 25 dB.
-* **What following the channel adds** to one fixed learned waveform: 3.9% at 5 dB, but only 0.8% at 15 dB and 0.9% at 25 dB. **With a weak signal, the whole gain comes from following the channel. With a good signal, most of it comes from the learned signal itself.**
+* **What following the channel adds** to one fixed learned waveform: 3.9% at 5 dB, but only 0.8% at 15 dB and 0.9% at 25 dB. At high SINR, most of the gain comes from the learned signal itself.
+* **With the real LDPC code** (3, 30 and 100 m/s): the adaptive waveform delivers 3 to 6% more at 15 dB and 7 to 9% more at 25 dB. **At 5 dB no gain is shown:** the values are 2 to 5% *below* the standard, within an uncertainty of 2 to 6 points.
 * **Neural decoder instead of the classical receiver, same standard signal:** 2.7% more at 5 dB, 8.6% at 15 dB, 9.7% at 25 dB.
 * **Two pairs of speed and delay that were never trained:** 4.2% more at 5 dB, 7.6% at 15 dB and 8.1% at 25 dB. The gain holds there.
 * **Speed:** the gain does not clearly grow with speed. This expectation is not confirmed.
@@ -264,7 +265,10 @@ The training is finished. All values come from the complete simulator, averaged 
 * **Two channel profiles that were never trained:** 3.6% more at 5 dB, 6.7% at 15 dB and 9.4% at 25 dB. The gain holds there as well.
 * **Transmit limits:** the ACLR of 34 dB meets the limit of 30 dB. At full bandwidth, the PAPR of the adaptive waveform is 10.8 dB, and 10.9 dB for the fixed one. CP-OFDM has 10.8 dB in the same measurement. The limit of 10.7 dB is therefore narrowly missed by all three.
 
-Still running: tests with the real LDPC code, the honesty of the soft bits and the stress test. Other random seeds of the training are open.
+* **Soft bits:** claimed and real certainty of the neural decoders differ by at most 0.02. They are honest.
+* **Stress test:** the learned waveforms stay ahead with strong interference, more phase noise, a weaker amplifier and at full bandwidth. **They fail when the delay spread is assumed far too low:** then all neural systems are worse than the classical receiver. With a speed assumed too low, or at −5 dB SINR, the adaptive waveform is worse than the standard signal.
+
+Other random seeds of the training are open.
 
 The research paper explains the work for software designers: [paper (PDF)](docs/paper/adaptive-waveform-paper.pdf).
 
@@ -291,7 +295,7 @@ Details: [users and traffic](docs/15-users-and-traffic.md), [operator benefits a
 
 # 10. Open problems
 
-1. **The main idea is only partly supported.** The result is positive, but it comes from one training run, one antenna and exact channel statistics. Following the channel adds little at high SINR.
+1. **The main idea is only partly supported.** The gain disappears at 5 dB SINR with the real code, and the cause is not known yet. Following the channel adds little at high SINR. All results come from one training run, one antenna and exact channel statistics.
 2. **Low speed cannot be measured from SRS alone.** The 4 symbols last only 0.14 ms. In that time, the phase noise of the oscillators looks like movement. Without phase noise the error disappears in the simulation. *Possible solution:* compare SRS of different 5 ms cycles.
 3. **One measurement is not enough.** For a single device it varies widely, so the agent needs an average over several cycles. That makes it slower to react.
 4. **One antenna and one layer only.** MU-MIMO is planned with 2 and then 4 devices, one layer each. It needs a channel model with angles.
@@ -429,18 +433,20 @@ Today, E/// follows below ways in short ...
 
 * **Measuring the mobility is difficult.** Low speed cannot be read from a single sounding signal yet.
 
-* **A learned waveform can carry more data in simulation.** It beats the best standard signal by 4 to 10%, with the same decoder.
+* **A learned waveform can carry more data in simulation.** With the real code and the same decoder, it beats the best standard signal by 3 to 9% at 15 and 25 dB SINR.
 
 **What is not shown?**
 
 * **Whether the gain remains** with other random seeds of the training and with measured instead of exact channel values.
-* **That following the channel is always worth its effort.** It is needed at low SINR. At high SINR, one fixed learned waveform is almost as good.
+* **A gain at low SINR.** The ideal calculation shows one at 5 dB, but the real code does not.
+* **That following the channel is worth its effort.** At high SINR, one fixed learned waveform is almost as good.
 * Any gain in a real network, with real radios, many users or several antennas.
 
 **What follows from this?**
 
 * Saving pilots alone is not a strong enough reason for a learned waveform. The gain has to come from better symbols and better spreading over time and frequency, above all at high speed.
-* For users with a good signal, a single fixed waveform would be the simpler first product. It needs no waveform index and no fast channel measurement. For users with a weak signal it brings nothing, and the waveform has to follow the channel.
+* The delay spread must be measured well before a learned waveform is used. Otherwise the agent must choose the standard.
+* For users with a good signal, a single fixed waveform would be the simpler first product. It needs no waveform index and no fast channel measurement. Users with a weak signal should stay on the standard.
 
 # 15. Disclaimer
 

@@ -60,7 +60,7 @@ Outputs with phase noise: [3 m/s](results/baseline_3mps.txt), [30 m/s](results/b
 
 The adaptive waveform gains 3.6% (±0.3), 6.5% (±0.2) and 9.5% (±0.2) over the standard signal with an equal decoder. The ranges are 95% intervals over 1170 simulated devices for each SINR. They do not contain the spread between training runs. For the two pairs of speed and delay that were never trained, the gain is 4.2%, 7.6% and 8.1% (±0.3) at 5, 15 and 25 dB. [5 dB](results/waveform_rate_training_5db.txt), [15 dB](results/waveform_rate_training_15db.txt), [25 dB](results/waveform_rate_training_25db.txt), [never trained, 5 dB](results/waveform_rate_held_out_5db.txt), [never trained, 15 dB](results/waveform_rate_held_out_15db.txt), [never trained, 25 dB](results/waveform_rate_held_out_25db.txt)
 
-**12. Following the channel matters at low SINR.** Compared with the *fixed* learned waveform, the adaptive one gains 3.9% (±0.2), 0.8% (±0.1) and 0.9% (±0.1) at 5, 15 and 25 dB. At 5 dB the fixed one is not better than the standard (−0.2% ±0.5). *Meaning:* hypothesis H2, a gain that grows with speed, is not confirmed. At 25 dB the gain over the standard is even smaller at 100 m/s (7.6%) than at 3 m/s (10.1%).
+**12. With an ideal code, following the channel matters at low SINR.** Compared with the *fixed* learned waveform, the adaptive one gains 3.9% (±0.2), 0.8% (±0.1) and 0.9% (±0.1) at 5, 15 and 25 dB. At 5 dB the fixed one is not better than the standard (−0.2% ±0.5). *Meaning:* hypothesis H2, a gain that grows with speed, is not confirmed. At 25 dB the gain over the standard is even smaller at 100 m/s (7.6%) than at 3 m/s (10.1%).
 
 **13. The network turns pilots into partial pilots.** It keeps the pilot places of the standard signal from which the training started, but these places also carry data. At 15 dB the known part takes 4.7% of the power at 3 m/s and 6.2% at 100 m/s. The standard signal spends 7.1% and 10.7%. *Meaning:* the waveform does react to mobility, as intended. [Output](results/waveform_signal.txt)
 
@@ -68,18 +68,38 @@ The adaptive waveform gains 3.6% (±0.3), 6.5% (±0.2) and 9.5% (±0.2) over the
 
 **15. The ACLR limit is met, the PAPR limit narrowly not.** The ACLR is at least 34.3 dB at full bandwidth, and the limit is 30 dB. At full bandwidth, the PAPR of the adaptive waveform is 10.8 dB, and 10.9 dB for the fixed one. CP-OFDM has 10.8 dB in the same measurement. The limit of 10.7 dB is therefore narrowly missed by all three. [Output](results/waveform_radio.txt)
 
-**Still running:** the real LDPC code, the soft-bit quality and the stress test.
+**16. With the real LDPC code, the gain remains at 15 and 25 dB, but not at 5 dB.** Gain of the adaptive waveform over the standard signal, 400 devices, 100 ns, no repetition:
+
+| Speed | 5 dB | 15 dB | 25 dB |
+|---|---|---|---|
+| 3 m/s | −5.0% (±5.2) | +6.0% (±2.1) | +7.6% (±3.0) |
+| 30 m/s | −4.6% (±5.5) | +2.9% (±2.9) | +9.0% (±1.9) |
+| 100 m/s | −1.7% (±2.3) | +5.0% (±2.7) | +7.0% (±2.9) |
+
+At 5 dB there is no proven difference, but all three values are below zero. The *fixed* learned waveform is clearly worse there (6 to 11%). The cause was not examined. One candidate is that the learned waveforms always carry 6 bits per position, while the standard changes to fewer. *Meaning:* an ideal code alone is not enough to judge a waveform, and weak users should stay on the standard. [3 m/s](results/waveform_coded_3mps.txt), [30 m/s](results/waveform_coded_30mps.txt), [100 m/s](results/waveform_coded_100mps.txt)
+
+**17. The stress test shows where the networks fail.** They stay ahead in most cases, also at full bandwidth (4.6% over the standard signal). The exceptions:
+
+* **Delay spread assumed as 30 ns instead of 300 ns:** all neural systems are worse than the classical receiver, the adaptive one by 30%.
+* **Speed assumed as 3 m/s instead of 100 m/s:** the adaptive waveform is 8% worse than the standard signal with a neural decoder.
+* **SINR of −5 dB:** the fixed waveform is worse than the classical receiver, and the adaptive one is 4% worse than the standard signal.
+* **Echoes longer than the cyclic prefix:** no advantage over the standard signal.
+
+*Meaning:* the agent must choose the standard when the measurement is doubtful. [Channel](results/waveform_robustness_channel.txt), [knowledge and hardware](results/waveform_robustness_knowledge.txt), [full bandwidth](results/waveform_robustness_bandwidth.txt)
+
+**18. The soft bits of the neural decoders are honest.** Claimed and real certainty differ by at most 0.02. The classical receiver claims up to 0.04 too little. [Output](results/waveform_calibration.txt)
 
 ## Outcome so far
 
 * **Only partly supported:** that the best setting differs between users. The ideal calculation shows it. In the complete link with the assumed phase noise, 3 pilot symbols shared with data were the best tested setting at 3, 30 and 100 m/s (15 dB SINR, 100 ns). Other SINR values are still missing.
 * **Corrected:** the first claim about measurement accuracy. It was true for averages over many channels, but not for one device.
 * **New requirement:** OLLA, the context measurement and the agent need matching speeds. See [OLLA](06-link-and-capacity.md#outer-loop-link-adaptation-olla-in-detail).
-* **Answer so far:** a learned waveform beats the best standard setting in simulation, see observations 11 to 15. Other random seeds, several antennas and measured channel values are open.
+* **Answer so far:** a learned waveform beats the best standard setting in simulation at 15 and 25 dB SINR, but not at 5 dB with the real code, see observations 11 to 18. Other random seeds, several antennas and measured channel values are open.
 
 ## Which results are still missing
 
 * Standard link with DFT-s-OFDM on this project's channels, other SINR values and other delay spreads (WI-3)
+* The cause of the missing gain at 5 dB with the real code (WI-5, WI-6)
 * Learned waveforms with other random seeds, wider bandwidth in training, and measured instead of exact channel values (WI-4 to WI-6)
 * Gain for a complete cell with many users and real traffic (WI-7)
 * Anything measured on a real radio (WI-9)

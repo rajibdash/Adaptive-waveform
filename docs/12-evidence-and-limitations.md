@@ -35,7 +35,7 @@ Every number in this document belongs to one of these classes:
 | The agent leaves the normal waveform about 3 ms after a sudden blockage makes the link poor | Simulated here | `scripts/check_blockage.py` |
 | Learned modulation helps at high Doppler and little at low Doppler | Published | [10] |
 | Learned waveforms can remove pilots with 7% more throughput | Published | [3] |
-| **An adaptive learned waveform beats adapted standard OFDM** | **Simulated here.** One training run, one antenna | [Results](16-results.md#observations) |
+| **An adaptive learned waveform beats adapted standard OFDM** | **Simulated here at 15 and 25 dB SINR.** Not shown at 5 dB with the real code. One training run, one antenna | [Results](16-results.md#observations) |
 
 **Figure 1: the best standard setting depends on the channel.** This is the main reason for the project. In this ideal calculation, a slow device needs 1 pilot symbol, a medium one 2, and a fast one 3. It leaves out frequency errors and phase noise. The result of a complete link is in [Results](16-results.md#observations).
 

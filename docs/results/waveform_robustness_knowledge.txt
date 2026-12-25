@@ -1,0 +1,12 @@
+$ python scripts/evaluate_waveforms.py robustness --devices 200 --cases speed_unknown_too_low speed_unknown_too_high delay_unknown sinr_unknown more_phase_noise weaker_amplifier one_resource_block
+
+speed_unknown_too_low: classical 2.020 standard 2.872 fixed 2.823 adaptive 2.634 | standard/classical +42.2% ±4.9, fixed/standard -1.7% ±3.6, adaptive/standard -8.3% ±4.5, adaptive/fixed -6.7% ±3.5
+speed_unknown_too_high: classical 3.292 standard 3.582 fixed 3.875 adaptive 3.875 | standard/classical +8.8% ±0.9, fixed/standard +8.2% ±0.6, adaptive/standard +8.2% ±0.6, adaptive/fixed -0.0% ±0.3
+delay_unknown: classical 2.246 standard 2.023 fixed 1.657 adaptive 1.570 | standard/classical -9.9% ±4.0, fixed/standard -18.1% ±4.4, adaptive/standard -22.4% ±9.5, adaptive/fixed -5.3% ±9.8
+    FAILS: standard is worse than the classical receiver
+    FAILS: fixed is worse than the classical receiver
+    FAILS: adaptive is worse than the classical receiver
+sinr_unknown: classical 2.406 standard 2.513 fixed 2.692 adaptive 2.705 | standard/classical +4.4% ±0.6, fixed/standard +7.2% ±0.7, adaptive/standard +7.7% ±0.8, adaptive/fixed +0.5% ±0.3
+more_phase_noise: classical 2.576 standard 3.262 fixed 3.530 adaptive 3.555 | standard/classical +26.6% ±2.4, fixed/standard +8.2% ±1.4, adaptive/standard +9.0% ±1.4, adaptive/fixed +0.7% ±0.8
+weaker_amplifier: classical 3.214 standard 3.555 fixed 3.711 adaptive 3.741 | standard/classical +10.6% ±1.0, fixed/standard +4.4% ±0.4, adaptive/standard +5.2% ±0.4, adaptive/fixed +0.8% ±0.2
+one_resource_block: classical 3.360 standard 3.674 fixed 3.789 adaptive 3.785 | standard/classical +9.3% ±1.3, fixed/standard +3.1% ±0.8, adaptive/standard +3.0% ±1.1, adaptive/fixed -0.1% ±0.9

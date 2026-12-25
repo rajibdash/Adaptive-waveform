@@ -95,6 +95,7 @@ Adaptive-waveform/
 │   ├── check_adaptation_need.py  Best number of pilots for each channel (exists)
 │   ├── check_blockage.py       Reaction time of the agent (exists)
 │   ├── make_figures.py         Creates the figures of this document (exists)
+│   ├── make_paper.py           Creates the research paper as a PDF (exists)
 │   ├── link_budget.py          Path loss and range for each waveform (exists)
 │   ├── capacity_tradeoff.py    Ideal capacity limits and effect of load (exists)
 │   ├── train_waveforms.py      Trains one encoder and decoder pair (exists)
@@ -109,6 +110,7 @@ Adaptive-waveform/
 │   ├── references.md, glossary.md
 │   ├── diagrams/               Images of the diagrams, with their Mermaid source (exists)
 │   ├── figures/                Result figures (exists)
+│   ├── paper/                  Research paper: text and PDF (exists)
 │   └── literature_review.md    Output of WI-1
 ├── .github/workflows/ci.yml    Runs all tests on GitHub
 ├── data/                       Channel datasets and captures, not in git
