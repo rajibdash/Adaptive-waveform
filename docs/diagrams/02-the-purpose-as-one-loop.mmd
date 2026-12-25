@@ -1,0 +1,19 @@
+flowchart LR
+    U[Uplink signal<br/>and SRS] --> M[Measure]
+    M --> P[Multipath profile]
+    M --> I[Mobility index]
+    M --> Q[SINR]
+    P --> D[Agent chooses<br/>the waveform index]
+    I --> D
+    Q --> D
+    D --> E[Neural encoder<br/>constructs the waveform]
+    D --> G[Neural decoder<br/>uses the same index]
+    E --> U
+    U --> G
+    G -- delivered bits --> D
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class E,G,D learned
+    class U,M fixed
+    class P,I,Q context

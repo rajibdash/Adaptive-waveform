@@ -1,0 +1,21 @@
+flowchart TB
+    IN[Buffer status, HARQ state,<br/>context, power headroom] --> RT{Retransmission?}
+    RT -- yes --> KEEP[Keep waveform<br/>and pair ID]
+    RT -- no --> CAND[Candidate waveforms:<br/>active list, valid context]
+    CAND --> RATE[Expected rate for each<br/>waveform and MCS]
+    RATE --> PRIO[User priority<br/>rate compared with past rate]
+    KEEP --> PRIO
+    PRIO --> PAIR[MU-MIMO pairing:<br/>same pilot pattern]
+    PAIR --> K2{Enough time<br/>with this K2?}
+    K2 -- no --> ALT[Larger K2 or<br/>standard OFDM]
+    K2 -- yes --> CAP{Neural decoder<br/>capacity left?}
+    ALT --> CAP
+    CAP -- no --> CONV[Standard OFDM with<br/>conventional receiver]
+    CAP -- yes --> GRANT[Send grant]
+    CONV --> GRANT
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class CAND,RATE,CAP learned
+    class RT,KEEP,PRIO,PAIR,K2,ALT,CONV,GRANT fixed
+    class IN context

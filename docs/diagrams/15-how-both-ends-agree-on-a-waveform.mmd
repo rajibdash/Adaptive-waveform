@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant UE as Device (UE)
+    participant GNB as Base station (gNB)
+    Note over UE,GNB: Connection starts with standard OFDM
+    UE->>GNB: Capability: supported waveforms
+    UE->>GNB: SRS
+    GNB->>GNB: Choose beam, measure context, choose waveform and MCS
+    GNB->>UE: Uplink grant with MCS and waveform index
+    UE->>GNB: Data with the selected waveform
+    GNB->>GNB: Neural receiver, LDPC decoding, CRC check
+    alt CRC passes
+        GNB->>UE: Next grant for new data
+    else CRC fails
+        GNB->>UE: Grant for a retransmission
+    end

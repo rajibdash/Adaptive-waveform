@@ -1,0 +1,15 @@
+flowchart LR
+    P[Maximum<br/>device power] --> M[Minus power<br/>reduction MPR]
+    M --> A[Plus antenna and<br/>array gain]
+    A --> L[Minus path loss<br/>and shadowing]
+    L --> N[Compared with noise<br/>and interference]
+    N --> Q[SINR at<br/>the receiver]
+    Q --> D{Above the<br/>required SINR?}
+    D -- yes --> OK[Link works]
+    D -- no --> LOW[Lower MCS, fewer<br/>resource blocks or<br/>another waveform]
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class M,D learned
+    class P,A,L,OK,LOW fixed
+    class N,Q context

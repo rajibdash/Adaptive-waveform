@@ -1,0 +1,17 @@
+flowchart LR
+    D[Collect data<br/>grids, decoded bits] --> T[Train encoder<br/>and decoder]
+    T --> V[Validate offline<br/>BLER, EVM, ACLR, latency]
+    V --> R[Registry<br/>versioned pair]
+    R --> SH[Shadow test<br/>decoder only]
+    SH --> LIM[Limited release<br/>few cells or users]
+    LIM --> OP[Operation]
+    OP --> MO[Monitor<br/>CRC, soft bits, context]
+    MO -- drift --> D
+    MO -- failure --> FB[Fallback to<br/>standard OFDM]
+    V -- fails --> T
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class T,SH,LIM,OP learned
+    class V,R,FB fixed
+    class D,MO context

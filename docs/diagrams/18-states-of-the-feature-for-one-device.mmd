@@ -1,0 +1,13 @@
+stateDiagram-v2
+    state "Off: standard OFDM only" as FeatureOff
+    state "Configured: list and models loaded" as Configured
+    state "Active: waveform index in each grant" as Active
+    state "Suspended: standard OFDM, still activated" as Suspended
+    [*] --> FeatureOff
+    FeatureOff --> Configured: RRC, device and models match
+    Configured --> Active: MAC CE, all start conditions met
+    Active --> Suspended: Safety rule, from the next grant
+    Suspended --> Active: Link good again
+    Active --> Configured: MAC CE, no lasting gain
+    Suspended --> Configured: MAC CE, suspended too long
+    Configured --> FeatureOff: RRC release or model withdrawn

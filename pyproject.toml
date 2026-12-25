@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adaptive-waveform"
+version = "0.1.0"
+description = "AI-native adaptive waveforms within the OFDM category"
+readme = "README.md"
+authors = [{ name = "Rajib Dash" }]
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "numpy>=2.2.6",
+    "PyYAML>=6.0.2",
+]
+
+[project.optional-dependencies]
+# Link simulation and training. PyTorch has no prebuilt package for Intel Macs,
+# so install this extra on Linux or in the container. The "no-rt" package is
+# Sionna without its ray tracer, which this project does not use yet.
+sim = [
+    "sionna-no-rt==2.2.1",
+    "torch==2.9.1",
+]
+# Only for scripts/make_figures.py
+plots = ["matplotlib>=3.10"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

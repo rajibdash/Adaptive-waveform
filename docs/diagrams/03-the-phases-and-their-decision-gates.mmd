@@ -1,0 +1,17 @@
+flowchart TB
+    P0[Phase 0: Foundation<br/>channel, context, agent rules] --> P1[Phase 1: Baselines<br/>standard links, neural receiver]
+    P1 --> G1{Gate 1: baselines<br/>match known results?}
+    G1 -- yes --> P2[Phase 2: Fixed learned waveform]
+    P2 --> G2{Gate 2: better than<br/>adapted standard OFDM?}
+    G2 -- yes --> P3[Phase 3: Context-conditioned waveform]
+    P3 --> G3{Gate 3: better than<br/>one fixed learned waveform?}
+    G3 -- yes --> P4[Phase 4: Complete system<br/>signaling, scheduler, handover, MLOps]
+    P4 --> P5[Phase 5: Real-time C++<br/>and over the air]
+    G2 -- no --> ALT[Keep standard waveforms, agent<br/>and neural receiver. Publish why]
+    G3 -- no --> ALT2[Use one learned waveform<br/>without conditioning]
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class P2,P3 learned
+    class P0,P1,P4,P5,ALT,ALT2 fixed
+    class G1,G2,G3 context

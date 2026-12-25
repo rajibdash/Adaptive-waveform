@@ -1,0 +1,8 @@
+stateDiagram-v2
+    direction LR
+    state "Standard OFDM" as S
+    state "Adaptive waveform" as A
+    [*] --> S
+    S --> A: context stable and waveform supported
+    A --> A: new waveform index
+    A --> S: repeated CRC failures, beam loss or outdated context

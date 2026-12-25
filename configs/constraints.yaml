@@ -1,0 +1,7 @@
+# Author: Rajib Dash
+# Transmit limits for the learned waveforms. Not decided yet; needed before WI-5.
+max_papr_db: null
+# 3GPP definition: wanted power / leaked power, so higher is better. For reference,
+# TS 38.101-1 requires 30 dB for a power class 3 device and TS 38.104 requires 45 dB
+# for a base station (general cases).
+min_aclr_db: null

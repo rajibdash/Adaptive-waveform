@@ -1,0 +1,14 @@
+flowchart LR
+    L[Resource use in<br/>own and neighbour cells] --> Q{Cell load?}
+    Q -- low --> A[Reliability and<br/>low device power]
+    Q -- medium --> B[Balance of rate<br/>and reliability]
+    Q -- high --> C[Bits per resource<br/>and MU-MIMO]
+    A --> A1[Standard waveform,<br/>more resource blocks]
+    B --> B1[Learned waveform for users<br/>with a proven gain]
+    C --> C1[Decoder capacity goes to users<br/>with the largest net gain]
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class B1,C1 learned
+    class Q,A,B,C,A1 fixed
+    class L context

@@ -1,0 +1,18 @@
+# Author: Rajib Dash
+# Uplink link budget example. Carrier and bandwidth come from system.yaml, and
+# the interference level comes from channel.yaml.
+
+# From 3GPP
+ue_power_dbm: 23.0                  # Power class 3, TS 38.101-1 Table 6.2.1-1
+max_power_reduction_db:             # QPSK, outer allocation, TS 38.101-1 Table 6.2.2-1
+  CP-OFDM: 3.0
+  DFT-s-OFDM: 1.0
+bs_element_gain_dbi: 8.0            # TR 38.901 antenna element
+shadow_fading_std_db: 6.0           # TR 38.901 urban macro, no line of sight
+
+# Assumptions of this project, to be replaced by measured or agreed values
+ue_antenna_gain_dbi: 0.0
+bs_noise_figure_db: 5.0
+required_sinr_db: 0.0               # Same for both waveforms, so only power differs
+cell_edge_reliability: 0.90
+bs_receive_antennas: [1, 8, 64]     # Antenna stages A, B and C, with ideal combining

@@ -1,0 +1,28 @@
+# Author: Rajib Dash
+# Waveform control agent. All values are provisional.
+fallback_waveform: CP-OFDM          # Always available, used whenever a safety rule applies
+
+# Safety rules
+max_context_age_ms: 100.0           # Older measurements lead to the fallback waveform
+max_consecutive_failures: 4         # CRC failures in a row
+recovery_time_ms: 200.0             # Time on the fallback waveform after such failures
+hold_time_ms: 20.0                  # Shortest time between two free waveform choices
+
+# Poor channel: outside this range, learned waveforms are untrained, so a standard
+# waveform is used. The limits are the edges of the training grid in channel.yaml.
+robust_waveform: DFT-s-OFDM         # Low PAPR, so the device can use more power
+min_sinr_db: -5.0
+max_doppler_hz: 1200.0
+max_delay_spread_ns: 330.0          # 300 ns plus 10% estimation error
+sinr_hysteresis_db: 2.0             # Extra SINR needed to leave the poor channel state
+
+# Learning
+exploration: 0.3                    # Higher values try uncertain waveforms more often
+forgetting: 0.995                   # Weight of old results after each new one, below 1 to follow changes
+max_bits_per_resource_element: 10.0 # Scales the reward to the range 0 to 1
+
+# Borders between the context groups in which the agent learns separately
+doppler_borders_hz: [100, 500]
+delay_spread_borders_ns: [65, 200]
+sinr_borders_db: [5, 15]
+power_headroom_borders_db: [3]

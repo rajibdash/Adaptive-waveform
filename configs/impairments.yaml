@@ -1,0 +1,8 @@
+# Author: Rajib Dash
+# Radio hardware impairments. All values are provisional except the frequency error.
+max_frequency_error_ppm: 0.1        # Device limit in TS 38.101-1 clause 6.4.1
+max_timing_error_samples: 16        # Late arrival, uses up part of the 72-sample CP
+phase_noise_linewidth_hz: 50.0      # Random-walk phase model, device and base station combined
+power_amplifier:                    # Rapp model: amplitude compression only
+  input_backoff_db: 8.0             # Saturation power relative to the mean signal power
+  smoothness: 2.0

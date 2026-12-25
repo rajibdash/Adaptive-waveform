@@ -1,0 +1,17 @@
+flowchart LR
+    SI[Measured SINR,<br/>delay and Doppler spread] --> WS[Slow choice:<br/>waveform w]
+    WS --> TB[SINR-to-BLER table<br/>for waveform w]
+    SI --> AD[SINR + offset<br/>for waveform w]
+    AD --> TB
+    TB --> MC[Fast choice:<br/>highest useful MCS]
+    MC --> TX[Transmit block]
+    TX --> CR[CRC result<br/>and soft bits]
+    CR -- ACK or NACK --> OL[Outer loop:<br/>one offset per waveform]
+    OL --> AD
+    CR -. long-term BLER .-> WS
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class WS,TB learned
+    class MC,TX,OL,AD fixed
+    class SI,CR context

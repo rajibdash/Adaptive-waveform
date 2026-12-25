@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph TRAIN[Training: encoder and decoder learn together]
+        direction LR
+        A1[Coded bits] --> A2[Neural<br/>encoder] --> A3[OFDM and<br/>channel model] --> A4[Neural<br/>decoder] --> A5[Soft bits] --> A6[Loss:<br/>compare with bits]
+        A6 -. gradient .-> A4
+        A6 -. gradient through the channel .-> A2
+    end
+    subgraph RUN[Operation: weights are frozen]
+        direction LR
+        B1[LDPC-coded<br/>bits] --> B2[Neural<br/>encoder] --> B3((Real<br/>channel)) --> B4[Neural<br/>decoder] --> B5[LDPC<br/>decoder]
+        B6[Waveform index<br/>from context] --> B2
+        B6 --> B4
+    end
+    TRAIN -- release as a pair --> RUN
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class A2,A4,B2,B4 learned
+    class A1,A3,A5,A6,B1,B3,B5 fixed
+    class B6 context

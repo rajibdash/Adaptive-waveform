@@ -1,0 +1,23 @@
+flowchart LR
+    W1[WI-1<br/>Literature] --> W10[WI-10<br/>Publication]
+    W2[WI-2<br/>Channel data] --> W3[WI-3<br/>Classical baselines] --> W4[WI-4<br/>Neural receiver]
+    W4 --> W5[WI-5<br/>Fixed learned waveform] --> W6[WI-6<br/>Conditioned waveform]
+    W6 --> W7[WI-7<br/>Signaling and fallback]
+    W6 --> W8[WI-8<br/>Online adaptation]
+    W3 --> W11[WI-11<br/>C++ L1 path]
+    W4 --> W11
+    W7 --> W9[WI-9<br/>Over the air]
+    W11 --> W9
+    W7 --> W10
+    W8 --> W10
+    W5 --> W12[WI-12<br/>MLOps]
+    W11 --> W12
+    W4 --> W13[WI-13<br/>MU-MIMO]
+    W7 --> W13
+    W9 --> W10
+    W11 --> W10
+    W3 --> W14[WI-14<br/>Control agent]
+    W6 --> W14
+    W14 --> W10
+    W12 --> W10
+    W13 --> W10

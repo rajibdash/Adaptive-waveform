@@ -1,0 +1,16 @@
+flowchart LR
+    B[Data bits and<br/>LDPC coding] --> C[Neural encoder<br/>shapes the symbols]
+    C --> D[Beamforming and<br/>OFDM modulator]
+    D --> E((Radio<br/>channel))
+    E --> F[OFDM demodulator<br/>and beam combining]
+    F --> G[Neural decoder<br/>gives soft bits]
+    G --> H[LDPC decoding<br/>to data bits]
+    E -. reference signals .-> J[Measured context<br/>delay spread, Doppler spread, SINR]
+    J -- waveform index --> C
+    J -- waveform index --> G
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class C,G learned
+    class B,D,F,H,E fixed
+    class J context

@@ -1,0 +1,18 @@
+flowchart LR
+    UE[Device<br/>neural encoder] <-- "Uu: radio" --> RU[Radio unit<br/>FFT, beams, amplifier]
+    RU <-- "Open fronthaul" --> PHY
+    subgraph DU[Distributed unit, DU]
+        direction TB
+        PHY[High PHY<br/>neural decoder] <-- "L1-L2 interface<br/>such as FAPI" --> MAC[MAC scheduler<br/>control agent, RLC]
+        PHY <-- "Accelerator<br/>interface" --> ACC[Accelerator]
+    end
+    MAC <-- "F1-C, F1-U" --> CU[Central unit, CU<br/>RRC, PDCP]
+    CU <-- "Xn" --> GNB[Neighbour<br/>base station]
+    CU <-- "NG" --> CORE[Core network]
+    MAC <-- "E2" --> RIC[Near-RT RIC]
+    SMO[Management<br/>MLOps] -- "O1, A1" --> RIC
+    SMO -- "O1: model pairs" --> DU
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    class UE,RU,PHY,MAC,ACC,CU,GNB,RIC,SMO learned
+    class CORE fixed

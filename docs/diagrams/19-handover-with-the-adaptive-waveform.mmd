@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant UE as Device
+    participant S as Old base station
+    participant T as New base station
+    Note over UE,S: Adaptive waveform in use
+    UE->>S: Measurement report: new cell is stronger
+    S->>S: Stop the adaptive waveform
+    S->>T: Handover request, with supported waveforms and pair IDs
+    T->>S: Accepted, with waveform list or "standard only"
+    S->>UE: RRC reconfiguration: change to the new cell
+    UE->>T: PRACH, standard
+    UE->>T: Handover complete, standard OFDM
+    UE->>T: SRS
+    T->>T: Measure a new context, check the model pair
+    T->>UE: MAC CE: activate the waveform list
+    UE->>T: PUSCH with the adaptive waveform

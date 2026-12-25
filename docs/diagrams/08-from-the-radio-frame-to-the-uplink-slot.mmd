@@ -1,0 +1,18 @@
+flowchart TB
+    FR[Radio frame, 10 ms, 20 slots] --> PE[Pattern of 5 ms, 10 slots, used twice]
+    PE --> SL
+    subgraph SL[One pattern]
+        direction LR
+        D[Slots 0 to 6<br/>downlink] --> SP[Slot 7, special<br/>6 downlink, 4 guard,<br/>4 uplink symbols] --> U1[Slot 8<br/>uplink] --> U2[Slot 9<br/>uplink]
+    end
+    SL --> SY
+    subgraph SY[One uplink slot, 0.5 ms, 14 symbols]
+        direction LR
+        A1[Symbols 0 to 1<br/>data] --> P1[Symbol 2<br/>DM-RS] --> A2[Symbols 3 to 10<br/>data] --> P2[Symbol 11<br/>DM-RS] --> A3[Symbols 12 to 13<br/>data]
+    end
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class U1,U2,A1,A2,A3 learned
+    class FR,PE,D,SP fixed
+    class P1,P2 context

@@ -1,0 +1,15 @@
+flowchart LR
+    CFG[configs/] --> PY
+    subgraph PY[Python: research]
+        direction TB
+        P1[Channel simulation] --> P2[Training] --> P3[Evaluation]
+    end
+    PY -- reference values --> T[tests/reference/]
+    PY -- exported model --> CPP
+    subgraph CPP[C++: real-time L1]
+        direction TB
+        Q1[OFDM processing] --> Q2[Neural receiver<br/>inference] --> Q3[Radio I/O]
+    end
+    T -- checked against --> CPP
+    CPP -- captures and latency --> RES[results/]
+    PY -- metrics --> RES

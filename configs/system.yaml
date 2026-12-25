@@ -1,0 +1,13 @@
+# Author: Rajib Dash
+# Radio link settings.
+carrier_frequency_hz: 3.5e+9        # Agreed starting value
+
+# Provisional values below. They follow a 5G NR 20 MHz carrier with 30 kHz spacing.
+subcarrier_spacing_hz: 30.0e+3
+num_subcarriers: 612                # 51 resource blocks
+fft_size: 1024
+cp_length_samples: 72               # About 2.34 microseconds
+first_cp_length_samples: 88         # First symbol of a slot, TS 38.211 clause 5.3.1 at 30 kHz
+num_ofdm_symbols: 14                # One slot
+num_tx_antennas: 1
+num_rx_antennas: 1

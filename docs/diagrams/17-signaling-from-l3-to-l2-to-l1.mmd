@@ -1,0 +1,24 @@
+sequenceDiagram
+    box Base station
+    participant L3N as RRC (L3)
+    participant L2N as MAC scheduler (L2)
+    participant L1N as PHY and neural decoder (L1)
+    end
+    box Device
+    participant L1U as PHY and neural encoder (L1)
+    participant L2U as MAC (L2)
+    participant L3U as RRC (L3)
+    end
+    L3U->>L3N: Capability: supported waveforms and pair IDs
+    L3N->>L2N: Allowed waveforms for this device
+    L3N->>L3U: RRC reconfiguration: waveform list
+    L3U->>L2U: Configure MAC
+    L3U->>L1U: Load encoder tables
+    L2N->>L2U: MAC CE: activate a short list
+    L2U-->>L2N: HARQ-ACK, then activation delay
+    L1U->>L1N: SRS
+    L1N->>L2N: Context: delay, Doppler, SINR
+    L2N->>L1N: Slot command: waveform index, MCS, K2
+    L1N->>L1U: DCI: uplink grant
+    L1U->>L1N: PUSCH, K2 slots later
+    L1N->>L2N: CRC result and link quality

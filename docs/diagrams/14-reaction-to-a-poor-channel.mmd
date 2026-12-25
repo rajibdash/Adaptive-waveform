@@ -1,0 +1,18 @@
+flowchart TB
+    M[Measured SINR,<br/>delay and Doppler] --> A{SINR below<br/>the limit?}
+    A -- yes --> R[Robust standard waveform<br/>DFT-s-OFDM, full DM-RS]
+    A -- no --> B{Delay or Doppler outside<br/>the trained range?}
+    B -- yes --> R
+    B -- no --> N[Normal choice<br/>by the agent]
+    R --> E1[Lower MCS]
+    E1 --> E2[Fewer resource blocks<br/>with more power each]
+    E2 --> E3[Repetition and<br/>frequency hopping]
+    E3 --> E4{Still failing?}
+    E4 -- yes --> E5[Change beam or cell]
+    E4 -- no --> A2[Keep until SINR is<br/>2 dB above the limit]
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class N learned
+    class A,B,R,E1,E2,E3,E4,E5,A2 fixed
+    class M context

@@ -1,0 +1,17 @@
+flowchart LR
+    M[SRS and CSI-RS<br/>measurements] --> BW[Beam weights W]
+    BW --> CTX["Context seen through the beam (1)"]
+    CTX --> WF[Learned waveform s]
+    WF --> PRE["Precoding W × s (2)"]
+    BW --> PRE
+    PIL["Pilots, DM-RS (3)"] --> PRE
+    PRE --> PA["Power amplifier per antenna (4)"]
+    PA --> AIR((Beam over<br/>the air))
+    AIR --> NRX["Neural receiver (5)"]
+    AIR -. next measurement .-> M
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class WF,NRX,PIL learned
+    class BW,PRE,PA,AIR fixed
+    class M,CTX context

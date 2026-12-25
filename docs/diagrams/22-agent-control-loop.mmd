@@ -1,0 +1,17 @@
+flowchart LR
+    OB[Observe<br/>Doppler, delay, SINR,<br/>power headroom, K2] --> SR{Safety rules<br/>passed?}
+    SR -- no --> FB[Standard OFDM]
+    SR -- yes --> FI[Remove waveforms without<br/>time or decoder capacity]
+    FI --> CH[Choose by learned<br/>average reward]
+    CH --> GR[Grant with<br/>waveform index]
+    FB --> GR
+    GR --> RE[CRC result,<br/>some slots later]
+    RE --> LE[Learn: delivered bits<br/>per resource element]
+    LE --> CH
+    LE -- repeated failures --> SR
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class CH,LE learned
+    class SR,FB,FI,GR fixed
+    class OB,RE context

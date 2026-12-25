@@ -1,0 +1,15 @@
+flowchart TB
+    subgraph TX[Transmitter]
+        direction LR
+        T1[CRC and<br/>LDPC coding] --> T2[Rate matching<br/>and scrambling] --> T3[Modulation<br/>mapping] --> T4[Layers and<br/>precoding] --> T5[Resource mapping<br/>and pilots] --> T6[IFFT and CP] --> T7[RF and power<br/>amplifier]
+    end
+    subgraph RX[Receiver]
+        direction LR
+        R1[Synchronization] --> R2[CP removal<br/>and FFT] --> R3[Beam<br/>combining] --> R4[Channel estimation,<br/>equalization, demapping] --> R5[HARQ<br/>combining] --> R6[LDPC decoding<br/>and CRC check]
+    end
+    TX --> CH((Channel and<br/>interference)) --> RX
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class T3,T5,R4 learned
+    class T1,T2,T4,T6,T7,R1,R2,R3,R5,R6,CH fixed

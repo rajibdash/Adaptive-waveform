@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph L2[L2: MAC, RLC, PDCP]
+        direction LR
+        AG[Waveform<br/>control agent] --> SC[Scheduler<br/>users, resources, K2]
+        SC --> LA[Link adaptation<br/>MCS and block size]
+        LA --> HQ[HARQ entity<br/>stores waveform and pair ID]
+        RP[RLC and PDCP]
+    end
+    subgraph L1[L1: PHY]
+        direction LR
+        DC[DCI with<br/>waveform index]
+        FF[FFT and<br/>beam combining] --> ND[Neural decoder]
+        ND --> HC[HARQ combining,<br/>LDPC, CRC]
+        MS[SRS measurements<br/>context]
+    end
+    L2 <-- "down: slot command<br/>up: CRC, context, link quality" --> L1
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class AG,SC,LA,HQ,ND,DC learned
+    class FF,HC,RP fixed
+    class MS context
