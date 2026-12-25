@@ -1,7 +1,7 @@
 $ python scripts/check_standard_link.py 16qam
 
-16qam:    6.2 dB, throughput  60.6%, first transmission BLER  65.0%
-16qam:    7.2 dB, throughput  70.4%, first transmission BLER  42.0%
-16qam:    8.2 dB, throughput  81.3%, first transmission BLER  23.0%
-16qam:   10.2 dB, throughput  96.2%, first transmission BLER   4.0%
+16qam:    6.2 dB, throughput  62.9%, first transmission BLER  59.0%
+16qam:    7.2 dB, throughput  73.0%, first transmission BLER  37.0%
+16qam:    8.2 dB, throughput  83.0%, first transmission BLER  20.5%
+16qam:   10.2 dB, throughput  97.1%, first transmission BLER   3.0%
 Required: 70% at 10.2 dB: PASS

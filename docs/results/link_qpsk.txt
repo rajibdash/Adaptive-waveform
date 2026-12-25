@@ -1,7 +1,7 @@
 $ python scripts/check_standard_link.py qpsk
 
-qpsk:   -6.9 dB, throughput  60.6%, first transmission BLER  63.0%
-qpsk:   -5.9 dB, throughput  69.2%, first transmission BLER  44.5%
-qpsk:   -4.9 dB, throughput  80.3%, first transmission BLER  24.5%
-qpsk:   -2.9 dB, throughput  98.0%, first transmission BLER   2.0%
+qpsk:   -6.9 dB, throughput  66.2%, first transmission BLER  50.0%
+qpsk:   -5.9 dB, throughput  77.2%, first transmission BLER  29.5%
+qpsk:   -4.9 dB, throughput  86.6%, first transmission BLER  15.5%
+qpsk:   -2.9 dB, throughput  99.0%, first transmission BLER   1.0%
 Required: 70% at -2.9 dB: PASS

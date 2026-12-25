@@ -20,8 +20,8 @@ LIFTING_SIZES = (
 INFORMATION_COLUMNS = {1: 22, 2: 10}
 TOTAL_COLUMNS = {1: 68, 2: 52}
 CORE_ROWS = 4  # The first rows have connected parity bits, the others one parity bit each
-# Min-sum overestimates the certainty of a check. This usual factor corrects most of it.
-MIN_SUM_FACTOR = 0.75
+# Range of certainties in the check rule. Outside of it, 32-bit numbers lose all precision.
+MIN_CERTAINTY, MAX_CERTAINTY = 1e-6, 30.0
 
 
 @lru_cache(maxsize=None)
@@ -110,8 +110,20 @@ def _positions(base_graph, lifting_size):
             for columns, shifts in rows(base_graph, lifting_size)]
 
 
+def _doubt(certainty):
+    """Turns certainty into doubt, and doubt back into certainty.
+
+    The doubts of several bits in one check simply add up. The function is its own inverse.
+    """
+    return -np.log(np.tanh(np.clip(certainty, MIN_CERTAINTY, MAX_CERTAINTY) / 2))
+
+
 def decode(llrs, base_graph, lifting_size, iterations=20):
-    """Layered min-sum decoder. Returns hard decisions for the whole codeword.
+    """Layered decoder with the exact check rule (sum-product). Returns hard decisions
+    for the whole codeword.
+
+    The common min-sum shortcut is not used: it loses accuracy if many bits are very
+    uncertain, and this would favour waveforms with fewer bits for each grid position.
 
     ``llrs`` has the shape (blocks, codeword bits). Positive means 0. A value of zero
     means that nothing is known about this bit.
@@ -140,16 +152,10 @@ def decode(llrs, base_graph, lifting_size, iterations=20):
             # Remove what this check said before, so that it does not confirm itself
             incoming = current - messages[row]
             negative = incoming < 0
-            size = np.abs(incoming)
-            smallest = size.argmin(axis=0)[None]
-            low = np.take_along_axis(size, smallest, axis=0)
-            np.put_along_axis(size, smallest, np.inf, axis=0)
-            second = size.min(axis=0, keepdims=True)
-            # Each bit gets the smallest certainty among the *other* bits of the check
-            size = np.broadcast_to(low, size.shape).copy()
-            np.put_along_axis(size, smallest, second, axis=0)
+            # Each bit gets the certainty that follows from the *other* bits of the check
+            doubt = _doubt(np.abs(incoming))
+            size = _doubt(doubt.sum(axis=0) - doubt)
             flip = negative ^ np.logical_xor.reduce(negative, axis=0)
-            size *= MIN_SUM_FACTOR
             np.negative(size, out=size, where=flip)
             messages[row] = size
             beliefs[index] = incoming + size

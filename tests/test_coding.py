@@ -121,6 +121,30 @@ def test_low_rate_repeats_bits_in_one_copy():
     np.testing.assert_array_equal(decoded, bits)
 
 
+def test_check_rule_agrees_with_the_exact_formula():
+    certainty = np.array([0.02, 0.5, 1.7, 6.0], np.float32)
+    doubt = ldpc._doubt(certainty)
+    for i in range(len(certainty)):
+        others = np.delete(certainty, i)
+        exact = 2 * np.arctanh(np.prod(np.tanh(others / 2)))
+        assert ldpc._doubt(doubt.sum() - doubt[i]) == pytest.approx(exact, rel=1e-3)
+
+
+def test_uncertain_bits_are_decoded_close_to_the_limit():
+    """1.5 dB above the Shannon limit at a low code rate. The min-sum shortcut, which was
+    used before, loses about one block in five here."""
+    rng = np.random.default_rng(1)
+    size, sent = 672, 2496
+    code = TransportBlockCode(size, size / sent, 1, sent)
+    bits = rng.integers(0, 2, (100, size), np.uint8)
+    noise = 1 / ((2 ** (2 * size / sent) - 1) * 10 ** 0.15)
+    received = 1 - 2.0 * code.encode(bits) + rng.normal(scale=noise ** 0.5, size=(100, sent))
+    buffer = code.new_buffer(100)
+    code.combine(buffer, (2 * received / noise).astype(np.float32))
+    decoded, correct = code.decode(buffer)
+    assert np.mean(~correct | np.any(decoded != bits, axis=1)) <= 0.05
+
+
 def test_pure_noise_is_reported_as_failure():
     rng = np.random.default_rng(6)
     code = make_code(5, Mcs(2, 193))

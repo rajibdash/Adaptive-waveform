@@ -22,6 +22,8 @@
 
 ## Observations
 
+> **Decoder changed on 2026-12-25.** The LDPC decoder now uses the exact check rule instead of the min-sum shortcut, which was too weak for very uncertain bits. The standard link needs 0.3 to 0.7 dB less signal with it. Observation 8 is measured with the new decoder. **Observations 9, 10 and 16 still come from the old one** and are being measured again.
+
 **1. The best standard setting depends on speed.** In an ideal calculation, one pilot symbol is best at 0 and 3 m/s, 2 at 30 and 60 m/s, and 2 or 3 at 100 m/s depending on SINR. At 100 m/s and 20 dB, 3 give 35% more than 2. *Meaning:* adaptation has value even without AI. [Output](results/adaptation_need.txt)
 
 **2. Delay spread has little influence on the number of pilots.** Within 30 to 300 ns the best choice hardly changes. *Meaning:* for pilots, Doppler and SINR matter most. Delay spread may matter more for spreading and for the CP. [Output](results/adaptation_need.txt)
