@@ -18,46 +18,21 @@
 
 # Contents
 
-**This page: the project from start to end**
+**This page**
 
-1. [Problem](#1-problem)
-2. [Solution](#2-solution)
-3. [System: who does what, and when](#3-system-who-does-what-and-when)
-4. [AI/ML in Layer 1](#4-aiml-in-layer-1)
-5. [Difference from 5G today](#5-difference-from-5g-today)
-6. [Safety and fallback](#6-safety-and-fallback)
-7. [Proof: what must be beaten](#7-proof-what-must-be-beaten)
-8. [Results so far](#8-results-so-far)
-9. [Users, traffic and operator benefits](#9-users-traffic-and-operator-benefits)
-10. [Open problems](#10-open-problems)
-11. [Plan](#11-plan)
-12. [Run the code](#12-run-the-code)
-13. [Original concept](#13-original-concept)
-14. [Conclusions](#14-conclusions)
-15. [Disclaimer](#15-disclaimer)
+* **The idea:** [1. Problem](#1-problem) · [2. Solution](#2-solution) · [3. System](#3-system-who-does-what-and-when) · [4. AI/ML in Layer 1](#4-aiml-in-layer-1) · [5. Difference from 5G today](#5-difference-from-5g-today) · [6. Safety](#6-safety-and-fallback)
+* **The evidence:** [7. Proof](#7-proof-what-must-be-beaten) · [8. Results so far](#8-results-so-far) · [9. Benefits](#9-users-traffic-and-operator-benefits) · [10. Open problems](#10-open-problems)
+* **The work:** [11. Plan](#11-plan) · [12. Run the code](#12-run-the-code) · [13. Original concept](#13-original-concept)
+* **The end:** [14. Conclusions](#14-conclusions) · [15. Disclaimer](#15-disclaimer)
 
-**Detail pages: read in this order, each one links to the next**
+**Detail pages.** Each one links to the next.
 
-1. [The purpose, phrase by phrase](docs/01-purpose.md)
-2. [The concept and published research](docs/02-concept-and-research.md)
-3. [AI/ML in Layer 1](docs/03-ai-in-layer-1.md)
-4. [The Layer 1 chain and frame](docs/04-layer-1-chain.md)
-5. [Radio channels: PUSCH, PUCCH, PRACH and others](docs/05-radio-channels.md)
-6. [Link adaptation, link budget and capacity](docs/06-link-and-capacity.md)
-7. [Antennas, beamforming and MU-MIMO](docs/07-antennas.md)
-8. [Signaling, trigger and handover](docs/08-signaling-and-handover.md)
-9. [Scheduler, K2 and interfaces](docs/09-scheduler-and-interfaces.md)
-10. [Control agent and model operation](docs/10-agent-and-mlops.md)
-11. [Requirements, budgets and KPIs](docs/11-system-engineering.md)
-12. [Evidence and limitations](docs/12-evidence-and-limitations.md)
-13. [Research plan and work items](docs/13-research-plan.md)
-14. [Project structure and risks](docs/14-project-structure.md)
-15. [Users and traffic: low latency, FWA and others](docs/15-users-and-traffic.md)
-16. [Results and observations](docs/16-results.md)
-17. [Benefits and costs for the operator](docs/17-operator-benefits.md)
-18. [Technical debt](docs/18-technical-debt.md)
-
-Look-up pages: [glossary](docs/glossary.md), [references](docs/references.md), [literature review](docs/literature_review.md)
+* **Concept:** [purpose](docs/01-purpose.md) · [concept and published research](docs/02-concept-and-research.md) · [AI/ML in Layer 1](docs/03-ai-in-layer-1.md)
+* **Radio:** [Layer 1 chain and frame](docs/04-layer-1-chain.md) · [radio channels](docs/05-radio-channels.md) · [link adaptation, link budget and capacity](docs/06-link-and-capacity.md) · [antennas and MU-MIMO](docs/07-antennas.md)
+* **Network:** [signaling and handover](docs/08-signaling-and-handover.md) · [scheduler, K2 and interfaces](docs/09-scheduler-and-interfaces.md) · [control agent and model operation](docs/10-agent-and-mlops.md)
+* **Project:** [requirements and KPIs](docs/11-system-engineering.md) · [evidence and limitations](docs/12-evidence-and-limitations.md) · [research plan](docs/13-research-plan.md) · [project structure and risks](docs/14-project-structure.md)
+* **Outcome:** [users and traffic](docs/15-users-and-traffic.md) · [results](docs/16-results.md) · [operator benefits and costs](docs/17-operator-benefits.md) · [technical debt](docs/18-technical-debt.md)
+* **Look-up:** [glossary](docs/glossary.md) · [references](docs/references.md) · [literature review](docs/literature_review.md)
 
 # 1. Problem
 
@@ -84,6 +59,8 @@ Details: [purpose](docs/01-purpose.md), [concept and research](docs/02-concept-a
 
 # 2. Solution
 
+## The idea
+
 The base station measures three values for each device, together called the **context**: delay spread, Doppler and SINR. It then selects a waveform that suits them.
 
 A **waveform** here means what is placed on the OFDM grid of one slot: which positions are pilots, which constellation is used, and how each bit is spread over time and frequency. The OFDM modulator, slot timing and spectrum stay standard. OTFS and AFDM are not part of the project.
@@ -94,16 +71,30 @@ The project has three levels:
 2. **Shape:** choose among several waveforms that a neural network has learned. Each has an index. *This is the target.*
 3. **Generate:** a neural network makes the waveform directly from the context. *This is a research variant.*
 
+The first trained network belongs to level 3, because it shows the largest possible gain of adapting. For level 2, its output for a few typical channels would be stored under an index.
+
 Uplink data (PUSCH) comes first, because the heavy computing is then in the base station and not in the device.
 
-**The study.** One question is examined: does a waveform that knows multipath and mobility deliver more data than the best standard OFDM setting? It is answered in four steps. Each step adds one thing, so the source of any gain is visible:
+## The study
+
+One question is examined: does a waveform that knows multipath and mobility deliver more data than the best standard OFDM setting? It is answered in four steps. Each step adds one thing, so the source of any gain is visible:
 
 1. **Classical:** the best standard signal for each channel, with a conventional receiver.
 2. **Standard:** the same signal, with a neural decoder. *Shows the gain of the receiver.*
 3. **Fixed:** one learned waveform for all channels. *Shows the gain of a learned signal.*
 4. **Adaptive:** a learned waveform that follows the context. *Shows the gain of adapting it. This is the main question.*
 
-All four meet the same simulated channels.
+All four meet the same simulated channels. Two expectations are tested: the gain grows with speed (H2 in the [research plan](docs/13-research-plan.md#hypotheses)), and adapting beats one fixed learned waveform when the channels differ widely (H1).
+
+## The settings
+
+* **Carrier:** 3.5 GHz, 20 MHz wide, 30 kHz subcarrier spacing. A full slot has 612 subcarriers and 14 symbols. The networks are trained with 4 of the 51 resource blocks.
+* **Antennas:** one at the device and one at the base station, with one layer.
+* **Channels:** 3GPP TDL profiles, 0 to 100 m/s, 30 to 300 ns delay spread, −5 to 25 dB SINR.
+* **Interference:** one neighbouring cell, 6 dB stronger than the noise.
+* **Hardware:** amplifier distortion, phase noise, frequency error and late arrival are included.
+
+Most of these values are assumptions. They are marked in `configs/`.
 
 # 3. System: who does what, and when
 
@@ -210,9 +201,13 @@ The adaptive waveform must beat the *classical*, *standard* and *fixed* steps of
 
 It must also keep two transmit limits: a PAPR not above CP-OFDM (10.7 dB at 51 resource blocks) and an ACLR of at least 30 dB.
 
+**What the comparison assumes.** The receiver knows the channel statistics, the noise level and the timing and frequency error of each device. The context is exact, except in the robustness test. A real network has to measure all of this, so real gains would be smaller. All four systems have the same advantage.
+
+**What others have found.** Published work reports 7% more throughput from learned signals without pilots [3], and gains at high Doppler from a small learned modulator on top of OFDM [10]. A neural receiver trained on general channels was worse than a conventional one at a real location [21]. These results come from other settings and cannot be compared directly with this project.
+
 If it does not win, the result is still useful: it shows where standard OFDM is good enough.
 
-Details: [KPIs](docs/11-system-engineering.md#kpis), [experiment plan](docs/13-research-plan.md#experiment-plan)
+Details: [references](docs/references.md), [assumptions](docs/03-ai-in-layer-1.md#what-the-comparison-assumes), [KPIs](docs/11-system-engineering.md#kpis), [experiment plan](docs/13-research-plan.md#experiment-plan)
 
 # 8. Results so far
 
@@ -226,7 +221,6 @@ All results come from this repository's simulations and calculations. None is fr
 * **LDPC coding chain:** block sizes agree with ten reference channels of 3GPP TS 38.104.
 * **Standard link against 3GPP:** all four tested requirements of TS 38.104 are met. The link reaches 70% of the maximum throughput with about 3 dB less signal than required. Its receiver knows the channel statistics, which a real one must estimate.
 * **Standard link on this project's channels** (15 dB SINR, 100 ns): with 2 pilot symbols it delivers 1.7 bits per resource element at 3 m/s, 1.6 at 30 m/s and 1.1 at 100 m/s. With only 1 pilot symbol it delivers 28% less at 3 m/s and 65% less at 100 m/s. **This differs from the ideal calculation in section 1,** which leaves out phase noise. The strength of the phase noise is an assumption, so this is not a final value. With 3 pilot symbols shared with data, it delivers 50% more than with 2 full ones at 100 m/s.
-
 * **Learned waveform:** no result yet. The training is running.
 
 The output of every check is saved in `docs/results/`. Trained models are stored in `results/`, which is not part of the repository.
@@ -261,12 +255,13 @@ Details: [all 89 items of technical debt, by layer](docs/18-technical-debt.md), 
 
 # 11. Plan
 
-1. **Standard link (WI-3, in progress).** CP-OFDM and DFT-s-OFDM with LDPC, HARQ and link adaptation. *Finished when* it agrees with theory and with published 3GPP values.
-2. **Neural decoder (WI-4).** *Finished when* it is compared fairly with the standard receiver and its soft bits are checked.
-3. **One learned waveform (WI-5).** *Finished when* it meets the PAPR and ACLR limits and is compared with steps 1 and 2.
-4. **Waveform that follows the context (WI-6).** *Finished when* it is known whether it beats all earlier steps. **This answers the main question.**
-5. **Complete system (WI-7, WI-8, WI-12, WI-13, WI-14).** Full control cycle, several users, model updates.
-6. **Real-time code, radio test and publication (WI-9, WI-10, WI-11).**
+The work has five phases. WI is the number of the work item.
+
+* **Phase 1: baselines (now).** The standard link (WI-3) works and agrees with theory and 3GPP values. Some comparison runs are missing. The neural decoder (WI-4) is in training. *Finished when* it is compared fairly with the standard receiver and its soft bits are checked.
+* **Phase 2: one learned waveform (WI-5).** In training. *Finished when* it meets the PAPR and ACLR limits and is compared with phase 1.
+* **Phase 3: a waveform that follows the context (WI-6, WI-8).** In training. *Finished when* it is known whether it beats everything before. **This answers the main question.**
+* **Phase 4: complete system (WI-7, WI-12, WI-13, WI-14).** Full control cycle, several users and antennas, model updates. Open.
+* **Phase 5: real radio (WI-9, WI-10, WI-11).** Real-time C++ code, radio test and publication. Open.
 
 Details: [work items](docs/13-research-plan.md#work-items), [requirements](docs/11-system-engineering.md#system-engineering)
 
@@ -275,24 +270,24 @@ Details: [work items](docs/13-research-plan.md#work-items), [requirements](docs/
 ```
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest                                   # all tests
-.venv/bin/python scripts/check_channel.py          # simulator against its settings
-.venv/bin/python scripts/check_adaptation_need.py  # numbers of section 1
-.venv/bin/python scripts/check_sounding.py         # context of one device from SRS
-.venv/bin/python scripts/check_blockage.py         # reaction to a blockage
+.venv/bin/pytest                                        # all tests
+.venv/bin/python scripts/check_channel.py               # simulator against its settings
+.venv/bin/python scripts/check_adaptation_need.py       # numbers of section 1
+.venv/bin/python scripts/check_sounding.py              # context of one device from SRS
+.venv/bin/python scripts/check_blockage.py              # reaction to a blockage
 .venv/bin/python scripts/check_standard_link.py theory  # link against formulas
 .venv/bin/python scripts/check_standard_link.py qpsk    # link against a 3GPP limit
-.venv/bin/python scripts/check_baseline.py 30      # what a learned waveform must beat
-.venv/bin/python scripts/make_results.py           # all checks, saved in docs/results/
+.venv/bin/python scripts/check_baseline.py 30           # what a learned waveform must beat
+.venv/bin/python scripts/make_results.py                # all checks, saved in docs/results/
 ```
 
 The neural networks also need PyTorch. Training takes about an hour for each of the three:
 
 ```
-python scripts/train_waveforms.py adaptive         # also: standard, fixed
-python scripts/evaluate_waveforms.py rate          # comparison of the four steps
-python scripts/evaluate_waveforms.py robustness    # unusual channels and wrong measurements
-python scripts/evaluate_waveforms.py radio         # PAPR and ACLR against the limits
+python scripts/train_waveforms.py adaptive       # also: standard, fixed
+python scripts/evaluate_waveforms.py rate        # comparison of the four steps
+python scripts/evaluate_waveforms.py robustness  # unusual channels and wrong measurements
+python scripts/evaluate_waveforms.py radio       # PAPR and ACLR against the limits
 ```
 
 * `configs/`: all settings, such as carrier, speeds and limits
@@ -309,7 +304,7 @@ Details: [project structure](docs/14-project-structure.md)
 
 # 13. Original concept
 
-This is the starting text of the project. The sources for its statements are discussed in [concept and research](docs/02-concept-and-research.md).
+This is the starting text of the project. The sources for its statements are discussed in [concept and research](docs/02-concept-and-research.md). Not all could be confirmed, for example a neural receiver in Release 19.
 
 ## Why it is needed?
 
@@ -337,9 +332,19 @@ designing these native 6G air-interface architectures alongside partners like Qu
 AI-Native Physical Layer (PHY) in 6G and next-generation wireless communications.
 
 ```
-[Input Bits] ──> [Neural Network Encoder] ──> (Continuous OTA Waveform) ──> [Neural Network Decoder] ──> [Bits]
-                     │                                                                     ▲
-                     └─── Real-time Channel Feedback: Multipath & Mobility Index ──────────┘
+[Input Bits]
+     │
+     ▼
+[Neural Network Encoder]  <──┐
+     │                       │
+     ▼                       │  Real-time Channel Feedback:
+(Continuous OTA Waveform)    ├─ Multipath & Mobility Index
+     │                       │
+     ▼                       │
+[Neural Network Decoder]  <──┘
+     │
+     ▼
+  [Bits]
 ```
 
 ## How managed today?
