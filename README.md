@@ -18,21 +18,50 @@
 
 # Contents
 
-**This page**
+**On this page**
 
-* **The idea:** [1. Problem](#1-problem) · [2. Solution](#2-solution) · [3. System](#3-system-who-does-what-and-when) · [4. AI/ML in Layer 1](#4-aiml-in-layer-1) · [5. Difference from 5G today](#5-difference-from-5g-today) · [6. Safety](#6-safety-and-fallback)
-* **The evidence:** [7. Proof](#7-proof-what-must-be-beaten) · [8. Results so far](#8-results-so-far) · [9. Benefits](#9-users-traffic-and-operator-benefits) · [10. Open problems](#10-open-problems)
-* **The work:** [11. Plan](#11-plan) · [12. Run the code](#12-run-the-code) · [13. Original concept](#13-original-concept)
-* **The end:** [14. Conclusions](#14-conclusions) · [15. Disclaimer](#15-disclaimer)
+1. [Problem](#1-problem)
+2. [Solution](#2-solution)
+3. [System: who does what, and when](#3-system-who-does-what-and-when)
+4. [AI/ML in Layer 1](#4-aiml-in-layer-1)
+5. [Difference from 5G today](#5-difference-from-5g-today)
+6. [Safety and fallback](#6-safety-and-fallback)
+7. [Proof: what must be beaten](#7-proof-what-must-be-beaten)
+8. [Results so far](#8-results-so-far)
+9. [Users, traffic and operator benefits](#9-users-traffic-and-operator-benefits)
+10. [Open problems](#10-open-problems)
+11. [Plan](#11-plan)
+12. [Run the code](#12-run-the-code)
+13. [Original concept](#13-original-concept)
+14. [Conclusions](#14-conclusions)
+15. [Disclaimer](#15-disclaimer)
 
-**Detail pages.** Each one links to the next.
+**Detail pages, in reading order**
 
-* **Concept:** [purpose](docs/01-purpose.md) · [concept and published research](docs/02-concept-and-research.md) · [AI/ML in Layer 1](docs/03-ai-in-layer-1.md)
-* **Radio:** [Layer 1 chain and frame](docs/04-layer-1-chain.md) · [radio channels](docs/05-radio-channels.md) · [link adaptation, link budget and capacity](docs/06-link-and-capacity.md) · [antennas and MU-MIMO](docs/07-antennas.md)
-* **Network:** [signaling and handover](docs/08-signaling-and-handover.md) · [scheduler, K2 and interfaces](docs/09-scheduler-and-interfaces.md) · [control agent and model operation](docs/10-agent-and-mlops.md)
-* **Project:** [requirements and KPIs](docs/11-system-engineering.md) · [evidence and limitations](docs/12-evidence-and-limitations.md) · [research plan](docs/13-research-plan.md) · [project structure and risks](docs/14-project-structure.md)
-* **Outcome:** [users and traffic](docs/15-users-and-traffic.md) · [results](docs/16-results.md) · [operator benefits and costs](docs/17-operator-benefits.md) · [technical debt](docs/18-technical-debt.md)
-* **Look-up:** [glossary](docs/glossary.md) · [references](docs/references.md) · [literature review](docs/literature_review.md)
+1. [Purpose](docs/01-purpose.md): what each phrase of the goal means
+2. [Concept and research](docs/02-concept-and-research.md): the idea and what others have published
+3. [AI/ML in Layer 1](docs/03-ai-in-layer-1.md): the networks and how they are trained
+4. [Layer 1 chain](docs/04-layer-1-chain.md): frame, slot, pilots and data
+5. [Radio channels](docs/05-radio-channels.md): effects on PUSCH, PUCCH and PRACH
+6. [Link and capacity](docs/06-link-and-capacity.md): link adaptation, link budget and cell edge
+7. [Antennas](docs/07-antennas.md): beamforming and MU-MIMO
+8. [Signaling and handover](docs/08-signaling-and-handover.md): messages between L3, L2 and L1
+9. [Scheduler and interfaces](docs/09-scheduler-and-interfaces.md): K2 and slot timing
+10. [Control agent and MLOps](docs/10-agent-and-mlops.md): safety rules and model updates
+11. [System engineering](docs/11-system-engineering.md): requirements and KPIs
+12. [Evidence and limitations](docs/12-evidence-and-limitations.md): what is proven and what is not
+13. [Research plan](docs/13-research-plan.md): work items and completion checks
+14. [Project structure](docs/14-project-structure.md): files and risks
+15. [Users and traffic](docs/15-users-and-traffic.md): low latency, FWA and slices
+16. [Results](docs/16-results.md): all observations
+17. [Operator benefits](docs/17-operator-benefits.md): value and costs
+18. [Technical debt](docs/18-technical-debt.md): open items by layer
+
+**Look-up**
+
+* [Glossary](docs/glossary.md): all terms
+* [References](docs/references.md): all sources
+* [Literature review](docs/literature_review.md): notes on the papers
 
 # 1. Problem
 
