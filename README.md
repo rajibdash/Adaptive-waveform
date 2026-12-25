@@ -10,7 +10,7 @@
 
 # At a glance
 
-**Contents:** [Purpose explained](#purpose-explained) · [Project direction](#project-direction) · [KPIs](#kpis) · [Evidence and facts](#evidence-and-facts) · [Limitations](#limitations) · [L1 and L2 impact summary](#l1-and-l2-impact-summary) · [Channel impacts](#channel-impacts) · [Why it is needed?](#why-it-is-needed) · [How managed today?](#how-managed-today) · [Core Architecture & Mechanism needed](#core-architecture--mechanism-needed) · [One step](#one-step) · [L1 impact](#l1-impact) · [3GPP procedures, signaling and scheduling](#3gpp-procedures-signaling-and-scheduling) · [Waveform control agent](#waveform-control-agent) · [How MLOps influences L1](#how-mlops-influences-l1) · [Future design?](#future-design) · [Proposed research work](#proposed-research-work) · [References](#references)
+**Contents:** [Purpose explained](#purpose-explained) · [Difference from the conventional approach](#difference-from-the-conventional-approach) · [Project direction](#project-direction) · [System engineering](#system-engineering) · [KPIs](#kpis) · [Evidence and facts](#evidence-and-facts) · [Limitations](#limitations) · [L1 and L2 impact summary](#l1-and-l2-impact-summary) · [Channel impacts](#channel-impacts) · [Why it is needed?](#why-it-is-needed) · [How managed today?](#how-managed-today) · [Core Architecture & Mechanism needed](#core-architecture--mechanism-needed) · [One step](#one-step) · [L1 impact](#l1-impact) · [3GPP procedures, signaling and scheduling](#3gpp-procedures-signaling-and-scheduling) · [Waveform control agent](#waveform-control-agent) · [How MLOps influences L1](#how-mlops-influences-l1) · [Future design?](#future-design) · [Proposed research work](#proposed-research-work) · [References](#references)
 
 **The idea in one sentence:** measure how the radio channel behaves, then let a small neural network choose or shape the OFDM signal that suits it, while everything else in L1 stays as standard as possible.
 
@@ -23,6 +23,8 @@
 |---|---|---|
 | What are the neural encoder and decoder? | The learned parts of the transmitter and receiver, trained together as an autoencoder | [Neural autoencoder](#neural-autoencoder-encoder-and-decoder) |
 | What does the purpose mean exactly? | Each phrase explained, with its status | [Purpose explained](#purpose-explained) |
+| How does it differ from conventional 5G? | The waveform itself adapts, not only the data rate | [Difference](#difference-from-the-conventional-approach) |
+| How is the system engineered? | 13 requirements linked to tests, budgets and failure reactions | [System engineering](#system-engineering) |
 | Where is the project going? | Five phases with three decision gates | [Project direction](#project-direction) |
 | Which KPIs are used? | Net throughput first, then link, radio, adaptation and system KPIs | [KPIs](#kpis) |
 | What is proven, and what is not? | Facts by class, with five figures | [Evidence and facts](#evidence-and-facts) |
@@ -234,15 +236,50 @@ The [One step](#one-step) section lists four blocks to replace with neural netwo
 
 None of these points is reached yet.
 
+# Difference from the conventional approach
+
+**Short answer.** Conventional 5G adapts *how much data* it puts on a fixed waveform. This feature also adapts *the waveform itself*, and lets the receiver learn how to read it.
+
+**Diagram 3: conventional and adaptive link.**
+
+![conventional and adaptive link](docs/diagrams/03-conventional-and-adaptive-link.png)
+
+
+| Question | Conventional 5G | This project |
+|---|---|---|
+| What adapts to the channel? | MCS, power, beams, resource blocks | The same, **plus the shape of the signal** |
+| What is it based on? | Mainly link quality | Link quality, multipath profile and mobility index |
+| How are symbols made? | Fixed QAM points, one symbol for each grid position | Learned points, which can be spread over time and frequency |
+| Pilots | Configured pattern, rarely changed | Chosen for the channel, possibly none |
+| Receiver | Separate steps, each designed by formula | One neural decoder for estimation, equalization and demapping |
+| Design method | Mathematical models | Training on many channels, within fixed limits |
+| Agreement between both ends | The standard | The standard, plus the same model version on both sides |
+| Behaviour outside the design range | Known | Not guaranteed, so fallback rules are needed |
+| Updates | With a new software release | Also with a new model, checked by MLOps |
+| Computing effort | Low | Higher, mainly in the base station |
+
+**What stays the same:** OFDM, frame structure, LDPC, HARQ, control channels, first access and handover steps.
+
+**Advantages and price**
+
+| Expected advantage | Price |
+|---|---|
+| Less pilot overhead | A neural decoder is needed |
+| Better links at high speed | Training data and tests for many conditions |
+| Waveform shaped for low PAPR | Extra limits during training |
+| Learns effects that formulas ignore | Decisions are harder to explain |
+
+A fair comparison also needs a *middle* step: standard OFDM with a neural receiver. Otherwise a gain of the receiver could be mistaken for a gain of the waveform. The published numbers for each point are in [Comparison: legacy OFDM and AI-native adaptive waveform](#comparison-legacy-ofdm-and-ai-native-adaptive-waveform).
+
 # Project direction
 
 **Goal.** Show whether an OFDM waveform that adapts to multipath and mobility delivers more data than the best standard OFDM setting, on real radio links and after all costs are counted.
 
 **The target to beat.** Standard OFDM can already adapt, for example by changing the number of pilots. The learned waveform must beat this *adapted* standard, not only a fixed one. See [Evidence and facts](#evidence-and-facts).
 
-**Diagram 3: the phases and their decision gates.**
+**Diagram 4: the phases and their decision gates.**
 
-![the phases and their decision gates](docs/diagrams/03-the-phases-and-their-decision-gates.png)
+![the phases and their decision gates](docs/diagrams/04-the-phases-and-their-decision-gates.png)
 
 
 | Phase | Work items | Result | Status |
@@ -255,6 +292,90 @@ None of these points is reached yet.
 | 5. Real radio | WI-9, WI-11, WI-10 | Real-time code, radio tests, publication | Needs radio hardware |
 
 A negative answer at a gate is also a result. It shows where standard OFDM is already good enough.
+
+# System engineering
+
+This section connects the goal to requirements, responsible parts, budgets, failures and tests.
+
+## System requirements
+
+| ID | The system shall | Checked by | Status |
+|---|---|---|---|
+| SR-1 | deliver more net throughput than the best standard OFDM setting in the target conditions | WI-6 comparison | Open |
+| SR-2 | never perform worse than the robust standard waveform once the fallback is included | WI-7, poor channel set | Open |
+| SR-3 | use standard OFDM when the context is old or invalid, or the link is not confirmed | `test_safety_rules_use_the_fallback` | **Passed** |
+| SR-4 | leave the learned range safely when the channel is poor | `test_poor_channel_uses_the_robust_waveform` | **Passed** |
+| SR-5 | keep the waveform for all copies of a block | `test_retransmission_keeps_the_waveform` | **Passed** in the agent |
+| SR-6 | offer a learned waveform only if time and decoder capacity are available | `test_learned_waveform_needs_capacity_and_time` | **Passed** |
+| SR-7 | measure delay and Doppler within 10%, and SINR within 1 dB, at normal SINR | `check_channel.py` | **Passed** |
+| SR-8 | react to a sudden blockage within 10 ms after the limit is crossed | `check_blockage.py` | **Not met**: slowest case 15 ms |
+| SR-9 | meet the PAPR, ACLR and EVM limits | WI-5 | Open, limits missing |
+| SR-10 | decode within the processing time | WI-4, WI-11 | Open |
+| SR-11 | work with devices that do not support the feature | WI-7 | Open |
+| SR-12 | keep encoder and decoder versions equal | WI-12 | Open |
+| SR-13 | give the same result in Python and C++ | Shared reference file | **Passed** for timing values |
+
+## Which part is responsible?
+
+| Function | Device | Radio unit | DU, L1 | DU, L2 | CU, L3 | Management |
+|---|---|---|---|---|---|---|
+| Create the waveform | **Neural encoder** | | | | | |
+| Receive | | FFT, beams | **Neural decoder** | | | |
+| Measure the context | | | **Estimator** | | | |
+| Choose the waveform | | | | **Control agent** | | |
+| Choose MCS, K2 and resources | | | | **Scheduler** | | |
+| Configure the feature | Reports capability | | | | **RRC** | |
+| Fallback | Follows the grant | | Reports failures | **Safety rules** | | |
+| Train and release models | | | | | | **MLOps** |
+
+## Operating modes
+
+| Mode | When | Waveform |
+|---|---|---|
+| Start | Before configuration | Standard OFDM |
+| Normal | Link inside the trained range | Chosen by the agent |
+| Robust | Poor channel | DFT-s-OFDM |
+| Recovery | After repeated failures, handover or invalid context | CP-OFDM |
+| Maintenance | Model update or withdrawal | Standard OFDM |
+
+## Budgets
+
+| Budget | Limit | How it is used |
+|---|---|---|
+| **Time** | 3.5 ms from the last uplink slot to the next grant with 7D1S2U | FFT and transfer, neural decoder, LDPC decoder, agent and scheduler. The split must be measured in WI-4 |
+| **Overhead** | 16.7% more data is the most that removing all pilots can give | Signaling, extra reference signals and lower code rate reduce it |
+| **SINR** | 0.9 dB loss at 0 dB SINR without pilots | Shared by the decoder loss, context errors, number rounding and hardware errors |
+| **Memory** | 612 × 14 values of 8 bytes = 69 kB for each slot and antenna | 4.4 MB for 64 antennas before beam combining |
+| **Power** | 23 dBm device power, minus the power reduction of the waveform | See [Link budget](#link-budget) |
+| **Signaling** | 1 to 2 bits in each grant | See [Signaling](#signaling-from-l3-to-l2-to-l1) |
+
+## What can fail?
+
+| Failure | Effect | How it is noticed | Reaction |
+|---|---|---|---|
+| Both ends use different waveforms | Block cannot be decoded | CRC failures | Fallback after 4 failures. Pair ID check |
+| Old or wrong context | Unsuitable waveform | Age limit, range check | Standard OFDM |
+| Sudden blockage | SINR drops | Context estimate | Robust waveform, then beam recovery |
+| Decoder overloaded | Deadline missed | Capacity counter | Standard OFDM before the grant is sent |
+| Grant lost | No transmission | No signal on PUSCH | New grant |
+| Bad model released | Many users affected | Drift monitoring | Withdraw the pair |
+| Waveform leaks into neighbours | PUCCH, PRACH or other operators disturbed | ACLR and EVM tests | Not released |
+| Handover during use | Context invalid | Link not confirmed | Standard OFDM in the new cell |
+
+## Verification steps
+
+**Diagram 5: from requirement to test.**
+
+![from requirement to test](docs/diagrams/05-from-requirement-to-test.png)
+
+
+| Level | What is tested | Exists today |
+|---|---|---|
+| Unit | Each function against theory | Yes, 60 Python tests and 1 C++ test |
+| Loop | Channel, context and agent together | Yes, blockage test |
+| Link | Complete coded link | No, WI-3 |
+| System | Several users and cells, load, handover | No, WI-7 |
+| Radio | Real hardware with movement | No, WI-9 |
 
 # KPIs
 
@@ -383,9 +504,9 @@ All figures are created by `scripts/make_figures.py` from the output of the chec
 
 This is the complete list of L1 and L2 parts and what the adaptive waveform changes in each. **High** means new design work, **medium** means an extension, **low** means a check or a parameter, and **none** means it stays as it is.
 
-**Diagram 4: L2 and L1 in the uplink base station.** Orange parts are new or strongly changed, green parts carry measurements, blue parts stay or change little.
+**Diagram 6: L2 and L1 in the uplink base station.** Orange parts are new or strongly changed, green parts carry measurements, blue parts stay or change little.
 
-![L2 and L1 in the uplink base station](docs/diagrams/04-l2-and-l1-in-the-uplink-base-station.png)
+![L2 and L1 in the uplink base station](docs/diagrams/06-l2-and-l1-in-the-uplink-base-station.png)
 
 
 **L1 by physical channel and signal**
@@ -453,9 +574,9 @@ Interfaces between these parts, and towards other units, are listed in [Impact o
 
 ## Uplink channels: PUSCH, PUCCH and PRACH
 
-**Diagram 5: which uplink channel may use the adaptive waveform.**
+**Diagram 7: which uplink channel may use the adaptive waveform.**
 
-![which uplink channel may use the adaptive waveform](docs/diagrams/05-which-uplink-channel-may-use-the-adaptive-wavefo.png)
+![which uplink channel may use the adaptive waveform](docs/diagrams/07-which-uplink-channel-may-use-the-adaptive-wavefo.png)
 
 
 | | PUSCH | PUCCH | PRACH |
@@ -614,9 +735,9 @@ An autoencoder is two neural networks trained together: an **encoder** that prod
 
 This differs from an autoencoder for images, which *compresses* data. Here the encoder makes the signal *robust*.
 
-**Diagram 6: training and operation.**
+**Diagram 8: training and operation.**
 
-![training and operation](docs/diagrams/06-training-and-operation.png)
+![training and operation](docs/diagrams/08-training-and-operation.png)
 
 
 | | Neural encoder $f_\theta$ | Neural decoder $g_\phi$ |
@@ -724,9 +845,9 @@ An adaptive waveform changes the core of the physical layer (L1). This section g
 
 ## What changes in the L1 chain
 
-**Diagram 7: the L1 chain.** Orange blocks change, blue blocks stay standard.
+**Diagram 9: the L1 chain.** Orange blocks change, blue blocks stay standard.
 
-![the L1 chain](docs/diagrams/07-the-l1-chain.png)
+![the L1 chain](docs/diagrams/09-the-l1-chain.png)
 
 
 DFT-s-OFDM adds one more standard step, transform precoding, before the precoding block. Modulation mapping can become a learned constellation or learned time-frequency spreading. Pilots can become sparser, superimposed on data, or absent. The receiver must still deliver valid soft bits (LLRs) to HARQ and LDPC.
@@ -775,9 +896,9 @@ For normal CP, 3GPP defines 14 OFDM symbols per slot, and the slot shortens as t
 | Uplink data | All 14 symbols of an uplink slot | [39], clause 8.2 |
 | Baseline DM-RS | 2 symbols: symbol 2 or 3, and symbol 11 (mapping type A, one additional position) | [36], Table 6.4.1.1.3-3 |
 
-**Diagram 8: from the radio frame to the uplink slot.** The orange slots can carry the adaptive waveform.
+**Diagram 10: from the radio frame to the uplink slot.** The orange slots can carry the adaptive waveform.
 
-![from the radio frame to the uplink slot](docs/diagrams/08-from-the-radio-frame-to-the-uplink-slot.png)
+![from the radio frame to the uplink slot](docs/diagrams/10-from-the-radio-frame-to-the-uplink-slot.png)
 
 
 **What the pattern means for the adaptive waveform**
@@ -828,9 +949,9 @@ HARQ combining adds soft bits from several transmissions. It still works when th
 * **Inner loop.** In the downlink, the device reports a CQI. For the standard tables used with normal data traffic, it is the highest CQI whose block error probability does not exceed 10% [38]. In the uplink, the base station measures the SINR itself.
 * **Outer loop (OLLA).** A correction offset is adjusted from the ACK and NACK results to reach the block error target [27]. For a 10% target, one NACK lowers the offset nine times as much as one ACK raises it.
 
-**Diagram 9: joint waveform and MCS selection.**
+**Diagram 11: joint waveform and MCS selection.**
 
-![joint waveform and MCS selection](docs/diagrams/09-joint-waveform-and-mcs-selection.png)
+![joint waveform and MCS selection](docs/diagrams/11-joint-waveform-and-mcs-selection.png)
 
 
 **What changes**
@@ -883,9 +1004,9 @@ $$\mathbf{y}_k = \mathbf{H}_k \mathbf{W}_k \mathbf{s}_k + \mathbf{i}_k + \mathbf
 
 Here $\mathbf{W}_k$ holds the beam weights and $\mathbf{s}_k$ the transmitted symbols. The waveform changes $\mathbf{s}_k$, and beamforming changes $\mathbf{W}_k$. The two stay separate as long as the learned symbols have normalized power and are uncorrelated between layers.
 
-**Diagram 10: where beamforming and the waveform meet.** The numbers refer to the table below.
+**Diagram 12: where beamforming and the waveform meet.** The numbers refer to the table below.
 
-![where beamforming and the waveform meet](docs/diagrams/10-where-beamforming-and-the-waveform-meet.png)
+![where beamforming and the waveform meet](docs/diagrams/12-where-beamforming-and-the-waveform-meet.png)
 
 
 | No. | Impact | Why | Project rule |
@@ -915,9 +1036,9 @@ The low-PAPR benefit survives beamforming only with one layer and the same weigh
 
 **A useful match with 5G.** The quasi co-location type A relation already covers Doppler shift, Doppler spread, average delay and delay spread [38]. These are nearly the same quantities as this project's context. The beam indication could therefore also tell a device when its context is still valid. This is an idea to study, not an existing 3GPP function.
 
-**Diagram 11: control loops, from slowest to fastest.** Each loop runs only after the slower one has settled.
+**Diagram 13: control loops, from slowest to fastest.** Each loop runs only after the slower one has settled.
 
-![control loops, from slowest to fastest](docs/diagrams/11-control-loops-from-slowest-to-fastest.png)
+![control loops, from slowest to fastest](docs/diagrams/13-control-loops-from-slowest-to-fastest.png)
 
 
 ## Antenna configuration
@@ -1007,9 +1128,9 @@ $MPR$ is the maximum power reduction, $N$ the noise power including the receiver
 
 $$G_{waveform} = \left(MPR_{ref} - MPR_{new}\right) + \left(SINR_{req,ref} - SINR_{req,new}\right)$$
 
-**Diagram 12: where the waveform enters the budget.**
+**Diagram 14: where the waveform enters the budget.**
 
-![where the waveform enters the budget](docs/diagrams/12-where-the-waveform-enters-the-budget.png)
+![where the waveform enters the budget](docs/diagrams/14-where-the-waveform-enters-the-budget.png)
 
 
 **What the waveform changes**
@@ -1119,9 +1240,9 @@ The SINR in the last row is the value with 51 blocks. A weak user loses little w
 
 **Short answer.** Cell load decides *which* gain matters. In an empty cell, freed resources are not needed, so reliability and device power count. In a full cell, every freed resource carries more data.
 
-**Diagram 13: what to optimize at each load.**
+**Diagram 15: what to optimize at each load.**
 
-![what to optimize at each load](docs/diagrams/13-what-to-optimize-at-each-load.png)
+![what to optimize at each load](docs/diagrams/15-what-to-optimize-at-each-load.png)
 
 
 **Effect of load in numbers**
@@ -1195,9 +1316,9 @@ At low SINR these limits hardly matter, because noise and interference dominate.
 
 The SINR estimate stays within about 1 dB, but delay and Doppler can be badly wrong. **SINR is therefore checked first**, and the waveform is not chosen from delay or Doppler when the SINR is low. The results come from `scripts/check_poor_channel.py`.
 
-**Diagram 14: reaction to a poor channel.**
+**Diagram 16: reaction to a poor channel.**
 
-![reaction to a poor channel](docs/diagrams/14-reaction-to-a-poor-channel.png)
+![reaction to a poor channel](docs/diagrams/16-reaction-to-a-poor-channel.png)
 
 
 **What each step can gain**
@@ -1254,14 +1375,14 @@ These values cover *all* device processing, so the neural network can use only a
 * **Fallback.** Repeated CRC failures or a large context mismatch trigger a return to standard OFDM.
 * **Device capability.** A device must report which waveforms it supports.
 
-**Diagram 15: how both ends agree on a waveform.** Uplink example.
+**Diagram 17: how both ends agree on a waveform.** Uplink example.
 
-![how both ends agree on a waveform](docs/diagrams/15-how-both-ends-agree-on-a-waveform.png)
+![how both ends agree on a waveform](docs/diagrams/17-how-both-ends-agree-on-a-waveform.png)
 
 
-**Diagram 16: fallback behaviour.**
+**Diagram 18: fallback behaviour.**
 
-![fallback behaviour](docs/diagrams/16-fallback-behaviour.png)
+![fallback behaviour](docs/diagrams/18-fallback-behaviour.png)
 
 
 ## Recommended starting point
@@ -1298,9 +1419,9 @@ Release 18 already supports three steps that this project can build on:
 | L1 | DCI in PDCCH | Every grant | MCS, resources, K2, HARQ process, transform precoder indicator [37] | Waveform index of 1 to 2 bits, pointing into the active list |
 | L1 | SRS and UCI | Periodic or on request | Channel sounding and channel reports | Source of the context |
 
-**Diagram 17: signaling from L3 to L2 to L1.**
+**Diagram 19: signaling from L3 to L2 to L1.**
 
-![signaling from L3 to L2 to L1](docs/diagrams/17-signaling-from-l3-to-l2-to-l1.png)
+![signaling from L3 to L2 to L1](docs/diagrams/19-signaling-from-l3-to-l2-to-l1.png)
 
 
 **Points that need care**
@@ -1314,9 +1435,9 @@ Release 18 already supports three steps that this project can build on:
 
 **Short answer.** The **base station always triggers** the feature. RRC prepares it, a MAC CE switches it on, and each uplink grant uses it. Standard OFDM is the default, and any doubt leads back to it. The steps for learned waveforms are proposals of this project, not 3GPP procedures.
 
-**Diagram 18: states of the feature for one device.**
+**Diagram 20: states of the feature for one device.**
 
-![states of the feature for one device](docs/diagrams/18-states-of-the-feature-for-one-device.png)
+![states of the feature for one device](docs/diagrams/20-states-of-the-feature-for-one-device.png)
 
 
 **What triggers each step**
@@ -1366,9 +1487,9 @@ Release 18 already supports three steps that this project can build on:
 
 **Short answer.** Mobility affects the feature in two ways. *Inside a cell*, speed changes the best waveform. *Between cells*, the feature is switched off for the change and starts again when the new link is confirmed. A handover must never depend on a learned waveform.
 
-**Diagram 19: handover with the adaptive waveform.**
+**Diagram 21: handover with the adaptive waveform.**
 
-![handover with the adaptive waveform](docs/diagrams/19-handover-with-the-adaptive-waveform.png)
+![handover with the adaptive waveform](docs/diagrams/21-handover-with-the-adaptive-waveform.png)
 
 
 The handover request over Xn exists today [61]. The waveform fields in it are a proposal.
@@ -1450,9 +1571,9 @@ The first two columns follow the specifications. The third says what it means fo
 
 The adaptive waveform is created in L1, but its configuration, results and models cross many interfaces.
 
-**Diagram 20: interfaces and their impact.** Orange boxes handle new information. Blue boxes are not affected.
+**Diagram 22: interfaces and their impact.** Orange boxes handle new information. Blue boxes are not affected.
 
-![interfaces and their impact](docs/diagrams/20-interfaces-and-their-impact.png)
+![interfaces and their impact](docs/diagrams/22-interfaces-and-their-impact.png)
 
 
 | Interface | Connects | Impact | What must be added or checked (**Proposal**) |
@@ -1561,9 +1682,9 @@ The real age is longer, because it also includes the time since the last SRS. Th
 
 Today the uplink scheduler chooses the users, resource blocks, layers, MCS and K2 for each slot. The adaptive waveform adds one more choice and one new limited resource: **neural decoder capacity**.
 
-**Diagram 21: scheduler decision for one slot.**
+**Diagram 23: scheduler decision for one slot.**
 
-![scheduler decision for one slot](docs/diagrams/21-scheduler-decision-for-one-slot.png)
+![scheduler decision for one slot](docs/diagrams/23-scheduler-decision-for-one-slot.png)
 
 
 | Scheduler decision | Today | With the adaptive waveform |
@@ -1603,9 +1724,9 @@ Sidelink, positioning, broadcast services, integrated access and backhaul, and s
 
 The agent is the software that controls the adaptive waveform while the link is running. It sits in the MAC scheduler (L2), observes the link, picks a waveform, and learns from the result. The neural encoder and decoder *create and receive* the signal. The agent decides *which one to use, and when*.
 
-**Diagram 22: agent control loop.**
+**Diagram 24: agent control loop.**
 
-![agent control loop](docs/diagrams/22-agent-control-loop.png)
+![agent control loop](docs/diagrams/24-agent-control-loop.png)
 
 
 | Part | Design |
@@ -1645,9 +1766,9 @@ The numbers are provisional and set in `configs/agent.yaml`.
 
 MLOps covers what happens to a model after it is designed: data collection, training, release, monitoring and rollback. In L1 it matters more than in most software, because a wrong model breaks the radio link itself, and because the encoder and decoder sit in *different devices*.
 
-**Diagram 23: model life cycle.**
+**Diagram 25: model life cycle.**
 
-![model life cycle](docs/diagrams/23-model-life-cycle.png)
+![model life cycle](docs/diagrams/25-model-life-cycle.png)
 
 
 3GPP already describes a similar life cycle for AI in the network, with data collection, training, inference, monitoring and management, including switching and fallback to non-AI operation. For two-sided CSI compression, the control protocol covers model pairing, activation, fallback and version synchronization between vendors [24]. A learned waveform is also two-sided, so it needs the same functions.
@@ -1812,9 +1933,9 @@ With all impairments switched on, the measured SINR reaches only about 22 dB at 
 | WI-13 | MU-MIMO | Antenna stages D and E with conventional and neural receivers | Total and weakest-user throughput are compared with the conventional baselines | WI-4, WI-7 |
 | WI-14 | Waveform control agent | Agent in the scheduler with fixed safety rules. First version exists | Compared with a fixed waveform and with the best choice in hindsight, on simulated links | WI-3, then WI-6 |
 
-**Diagram 24: order of the work items.**
+**Diagram 26: order of the work items.**
 
-![order of the work items](docs/diagrams/24-order-of-the-work-items.png)
+![order of the work items](docs/diagrams/26-order-of-the-work-items.png)
 
 
 **Suggested first milestone:** WI-1 to WI-4. This gives trusted baselines before any new waveform is designed.
@@ -1925,9 +2046,9 @@ Adaptive-waveform/
 * **No fixed values in code.** Carrier frequency, speed range and limits come from `configs/`.
 * **Reproducible results.** Each run saves its configuration, random seed and code version next to its results.
 
-**Diagram 25: how the software parts work together.**
+**Diagram 27: how the software parts work together.**
 
-![how the software parts work together](docs/diagrams/25-how-the-software-parts-work-together.png)
+![how the software parts work together](docs/diagrams/27-how-the-software-parts-work-together.png)
 
 
 **Python and C++**

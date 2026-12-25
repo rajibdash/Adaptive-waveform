@@ -1,0 +1,11 @@
+flowchart LR
+    R1[Goal and KPIs] --> R2[System<br/>requirements] --> R3[Parts and<br/>interfaces] --> R4[Python and<br/>C++ code]
+    R4 --> T1[Unit tests<br/>pytest, ctest] --> T2[Link simulation<br/>BLER, PAPR, ACLR] --> T3[System simulation<br/>load, handover] --> T4[Over-the-air test]
+    T1 -. checks .-> R3
+    T3 -. checks .-> R2
+    T4 -. checks .-> R1
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class R1,R2,R3 context
+    class R4,T1,T2,T3,T4 fixed

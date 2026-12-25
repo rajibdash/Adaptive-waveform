@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph CON[Conventional 5G]
+        direction LR
+        C1[Coded bits] --> C2[Fixed QAM] --> C3[Fixed pilots<br/>and OFDM] --> C4((Channel)) --> C5[Estimate, equalize,<br/>demap] --> C6[LDPC decoder]
+        C7[Link quality] -- MCS --> C2
+    end
+    subgraph ADA[This project]
+        direction LR
+        A1[Coded bits] --> A2[Neural encoder<br/>symbols and pilots] --> A3[OFDM] --> A4((Channel)) --> A5[Neural decoder] --> A6[LDPC decoder]
+        A7[Multipath, mobility,<br/>SINR] -- waveform and MCS --> A2
+        A7 --> A5
+    end
+    CON ~~~ ADA
+    classDef learned fill:#ffe0b2,stroke:#e65100,color:#000
+    classDef fixed fill:#e3f2fd,stroke:#1565c0,color:#000
+    classDef context fill:#e8f5e9,stroke:#2e7d32,color:#000
+    class A2,A5 learned
+    class C1,C2,C3,C4,C5,C6,A1,A3,A4,A6 fixed
+    class C7,A7 context
