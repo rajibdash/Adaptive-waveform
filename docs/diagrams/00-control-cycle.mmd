@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant UE as Device (UE)
+    participant RU as Radio unit
+    participant L1 as DU, L1
+    participant L2 as DU, L2 (MAC)
+    participant L3 as CU, L3 (RRC)
+    Note over UE,L3: Setup, once per connection
+    UE->>L3: Capability: supported waveforms and model versions
+    L3->>UE: RRC: list of allowed waveforms
+    L2->>UE: MAC CE: activate up to 4 of them
+    Note over UE,L3: Repeated every 5 ms (10 slots)
+    UE->>RU: Slot 7: SRS, 4 symbols
+    RU->>L1: Frequency-domain samples
+    L1->>L2: Delay spread, Doppler, SINR
+    L2->>L2: Agent: safety rules, then waveform. Scheduler: MCS, resources
+    L2->>UE: Slot 17: grant with waveform index, K2 = 1
+    UE->>UE: Encoder makes the grid
+    UE->>RU: Slot 18: PUSCH with the chosen waveform
+    RU->>L1: Frequency-domain samples
+    L1->>L1: Neural decoder, then LDPC decoder
+    L1->>L2: CRC result
+    L2->>L2: Agent learns. Scheduler plans new data or a retransmission
+    L2->>UE: Slot 27: next grant

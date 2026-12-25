@@ -1,6 +1,10 @@
 # Instructions for coding agents
 
-Read [README.md](README.md) first. It defines the scope, the L1 rules, the work items and the planned layout.
+Read [README.md](README.md) first. It explains the project in plain words. The work items, their
+completion checks and the planned layout are in [docs/13-research-plan.md](docs/13-research-plan.md)
+and [docs/14-project-structure.md](docs/14-project-structure.md).
+
+Keep the README short and in plain sentences, without tables. Details belong in `docs/`.
 
 ## Scope
 

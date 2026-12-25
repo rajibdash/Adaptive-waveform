@@ -133,3 +133,20 @@ def test_fallback_and_robust_waveforms_must_be_conventional(role):
     """A learned waveform is refused for both safety roles."""
     with pytest.raises(ValueError, match=role):
         WaveformAgent(WAVEFORMS, replace(CONFIG, **{f"{role}_waveform": "learned"}))
+
+
+def test_waveform_names_must_be_unique():
+    with pytest.raises(ValueError, match="unique"):
+        WaveformAgent([*WAVEFORMS, WAVEFORMS[0]], CONFIG)
+
+
+def test_fallback_if_nothing_else_is_usable():
+    decision = WaveformAgent(WAVEFORMS, CONFIG).decide(at(0, available_symbols=5))
+    assert (decision.waveform, decision.reason) == ("CP-OFDM", "nothing else usable")
+
+
+@pytest.mark.parametrize("bits, elements", [(-1, 1000), (100, 0)])
+def test_impossible_results_are_rejected(bits, elements):
+    agent = WaveformAgent(WAVEFORMS, CONFIG)
+    with pytest.raises(ValueError):
+        agent.learn(agent.decide(at(0)), bits, elements, 0)

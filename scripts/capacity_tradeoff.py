@@ -13,7 +13,8 @@ from adaptive_waveform.config import load_config
 
 CONFIGS = Path(__file__).parents[1] / "configs"
 SINR_POINTS_DB = (-10, -5, 0, 5, 10, 20)
-BASELINE_PILOT_SYMBOLS = 2  # DM-RS symbols in one slot, see "Frame structure" in the README
+# DM-RS symbols in one slot, see "Frame structure" in docs/04-layer-1-chain.md
+BASELINE_PILOT_SYMBOLS = 2
 NARROW_RESOURCE_BLOCKS = 5
 SUBCARRIERS_PER_BLOCK = 12
 CELL_LOADS = (0.1, 0.3, 0.6, 0.9)

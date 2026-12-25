@@ -1,0 +1,6 @@
+$ python scripts/check_blockage.py
+
+SINR falls below -5 dB after 15 ms
+Robust or fallback waveform after 18 ms (slowest of 10: 30 ms)
+Normal choice again 22 ms after the return starts (slowest: 205 ms)
+False alarms before the blockage: 4

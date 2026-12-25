@@ -98,8 +98,12 @@ class ChannelRealizations:
         rotation = np.exp(-2j * np.pi * np.outer(self.delays_s, frequencies_hz))
         return np.einsum("bpt,pf->btf", self.path_gains(times_s), rotation, optimize=True)
 
-    def apply(self, samples, sample_rate_hz, extra_delay_s=0.0):
-        """Pass time samples of shape (batch, samples) through the channel."""
+    def apply(self, samples, sample_rate_hz, extra_delay_s=0.0, start_s=0.0):
+        """Pass time samples of shape (batch, samples) through the channel.
+
+        ``start_s`` is the time of the first sample. Later slots of the same device
+        use the same realization with a later start.
+        """
         count = samples.shape[-1]
         # Extra room at the end, so that delayed samples do not wrap around to the start
         longest_s = self.delays_s.max() + np.max(extra_delay_s)
@@ -114,7 +118,7 @@ class ChannelRealizations:
         # Fading is slow compared with one sample, so the gains are calculated on a coarse
         # time grid and interpolated in between. This is much faster.
         coarse = np.arange(0, count + GAIN_STEP_SAMPLES, GAIN_STEP_SAMPLES)
-        gains = self.path_gains(coarse / sample_rate_hz)
+        gains = self.path_gains(start_s + coarse / sample_rate_hz)
         position = np.arange(count) / GAIN_STEP_SAMPLES
         index = position.astype(int)
         weight = position - index

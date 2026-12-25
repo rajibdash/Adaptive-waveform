@@ -1,0 +1,10 @@
+$ python scripts/check_channel.py profiles
+
+| Profile | Delay spread set (ns) | Measured (ns) | Power | Doppler set (Hz) | Measured (Hz) |
+|---|---|---|---|---|---|
+| TDL-A | 100 | 99 | 1.00 | 350 | 350 |
+| TDL-B | 100 | 99 | 1.02 | 350 | 350 |
+| TDL-C | 100 | 100 | 1.01 | 350 | 349 |
+| TDL-D | 100 | 99 | 1.00 | 350 | 19 |
+| TDL-E | 100 | 100 | 1.00 | 350 | 18 |
+PASS

@@ -1,7 +1,7 @@
 # Literature review (WI-1)
 
 Status: in progress. The five closest papers were checked in their full text (main sections read, the rest searched by keyword). All other references are still open.
-Reference numbers match the [README](../README.md#references). "Not found" means that neither the main sections nor the keyword search showed it.
+Reference numbers match the [README](references.md). "Not found" means that neither the main sections nor the keyword search showed it.
 
 | Paper | Transmitted signal follows the current channel | PAPR or ACLR limits | Signaling cost counted | Over-the-air test | Mobility tested | Pages |
 |---|---|---|---|---|---|---|

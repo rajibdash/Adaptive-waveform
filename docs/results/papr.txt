@@ -1,0 +1,10 @@
+$ python scripts/check_papr_precoding.py
+
+CP-OFDM, 1 layer(s), same weight on all subcarriers: 10.7 dB
+CP-OFDM, 2 layer(s), same weight on all subcarriers: 10.9 dB
+CP-OFDM, 4 layer(s), same weight on all subcarriers: 10.7 dB
+CP-OFDM, 1 layer, new weight every 4 resource blocks: 10.9 dB
+DFT-s-OFDM, 1 layer(s), same weight on all subcarriers: 7.5 dB
+DFT-s-OFDM, 2 layer(s), same weight on all subcarriers: 8.7 dB
+DFT-s-OFDM, 4 layer(s), same weight on all subcarriers: 9.5 dB
+DFT-s-OFDM, 1 layer, new weight every 4 resource blocks: 9.9 dB

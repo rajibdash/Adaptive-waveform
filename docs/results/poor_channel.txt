@@ -1,0 +1,17 @@
+$ python scripts/check_poor_channel.py
+
+| Speed (m/s) | Delay spread (ns) | SINR ceiling of standard CP-OFDM (dB) |
+|---|---|---|
+| 3 | 100 | 52 |
+| 3 | 300 | 47 |
+| 100 | 100 | 26 |
+| 3 | 1000 | 23 |
+| 100 | 1000 | 21 |
+
+| Poor channel | Set: delay (ns), Doppler (Hz), SINR (dB) | Estimated from 40 slots |
+|---|---|---|
+| weak_signal | 100, 35, -10 | 169, 345, -10.9 |
+| long_multipath | 1000, 350, 10 | 956, 471, 9.0 |
+| fast_and_weak | 300, 1167, -10 | 234, 1250, -10.3 |
+| strong_interference | 100, 350, -10 | 180, 499, -9.8 |
+| all_combined | 1000, 1167, -10 | 401, 1146, -10.4 |

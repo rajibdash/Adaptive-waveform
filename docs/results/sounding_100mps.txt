@@ -1,0 +1,7 @@
+$ python scripts/check_sounding.py 100
+
+50 devices, 100 ns, 20 dB SINR. Median (10% to 90%)
+100 m/s, true Doppler 1167 Hz
+   1 measurements (  5 ms): Doppler  1117 (746 to 1633) Hz, delay spread 125 (78 to 199) ns
+   4 measurements ( 20 ms): Doppler  1172 (950 to 1399) Hz, delay spread 102 (81 to 143) ns
+  20 measurements (100 ms): Doppler  1239 (1129 to 1327) Hz, delay spread 102 (92 to 114) ns

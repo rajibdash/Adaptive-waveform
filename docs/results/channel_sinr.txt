@@ -1,0 +1,12 @@
+$ python scripts/check_channel.py sinr
+
+| SINR set (dB) | Measured without impairments (dB) | With impairments (dB) |
+|---|---|---|
+| -5 | -5.2 | -4.8 |
+| 0 | 0.2 | -0.2 |
+| 5 | 4.7 | 4.7 |
+| 10 | 9.9 | 9.6 |
+| 15 | 15.0 | 14.5 |
+| 20 | 20.0 | 19.1 |
+| 25 | 25.2 | 22.1 |
+PASS

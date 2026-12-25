@@ -1,0 +1,14 @@
+$ python scripts/link_budget.py
+
+Noise in 18.36 MHz: -96.4 dBm
+Interference rise: 7.0 dB, shadowing margin: 7.7 dB
+CP-OFDM, 1 receive antenna(s): EIRP 20.0 dBm, path loss 109.7 dB, range 152 m
+CP-OFDM, 8 receive antenna(s): EIRP 20.0 dBm, path loss 118.7 dB, range 259 m
+CP-OFDM, 64 receive antenna(s): EIRP 20.0 dBm, path loss 127.8 dB, range 441 m
+DFT-s-OFDM, 1 receive antenna(s): EIRP 22.0 dBm, path loss 111.7 dB, range 171 m
+DFT-s-OFDM, 8 receive antenna(s): EIRP 22.0 dBm, path loss 120.7 dB, range 291 m
+DFT-s-OFDM, 64 receive antenna(s): EIRP 22.0 dBm, path loss 129.8 dB, range 496 m
+Gain of 1 dB: range +6%, area +13%
+Gain of 2 dB: range +13%, area +27%
+Gain of 3 dB: range +19%, area +42%
+Energy recovered without CP: 0.30 dB, without 2 pilot symbols: 0.67 dB

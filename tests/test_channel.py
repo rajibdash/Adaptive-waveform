@@ -224,3 +224,38 @@ def test_blockage_falls_and_returns():
                              end + blockage.transition_ms], 100, blockage)
     full = blockage.depth_db
     np.testing.assert_allclose(loss, [0, 0, full / 2, full, full, 0])
+
+
+def test_second_slot_continues_the_same_channel():
+    """A static device sees the same channel later. Its hardware errors stay the same too."""
+    rng = np.random.default_rng(30)
+    _, samples = slot(rng, 2)
+    first = transmit_uplink(rng, samples, Condition(0, 100, 60), CONFIG)
+    second = transmit_uplink(rng, samples, Condition(0, 100, 60), CONFIG,
+                             previous=first, start_s=5e-3)
+    assert second.channels is first.channels
+    np.testing.assert_array_equal(second.frequency_offset_hz, first.frequency_offset_hz)
+    np.testing.assert_array_equal(second.timing_error_s, first.timing_error_s)
+
+
+def test_start_time_moves_along_the_fading_channel():
+    """One long signal equals two parts, if the second starts later."""
+    rng = np.random.default_rng(31)
+    channels = draw_channels(rng, 1, 0.0, 1000.0)  # No delay, so no overlap at the cut
+    samples = random_qpsk(rng, (1, 4096))
+    rate = SYSTEM.sample_rate_hz
+    whole = channels.apply(samples, rate)
+    later = channels.apply(samples[:, 2048:], rate, start_s=2048 / rate)
+    np.testing.assert_allclose(later, whole[:, 2048:], atol=1e-9)
+
+
+def test_unsupported_input_is_rejected():
+    rng = np.random.default_rng(32)
+    _, samples = slot(rng, 1)
+    with pytest.raises(ValueError, match="one slot"):
+        transmit_uplink(rng, samples[:, :-1], Condition(3, 100, 10), CONFIG)
+    arrays = replace(CONFIG, system=replace(SYSTEM, num_rx_antennas=2))
+    with pytest.raises(NotImplementedError):
+        transmit_uplink(rng, samples, Condition(3, 100, 10), arrays)
+    with pytest.raises(ValueError, match="3 times"):
+        estimate_context(np.ones((1, 2, 10)), 30e3, SYMBOL_S)

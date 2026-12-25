@@ -42,8 +42,14 @@ class UplinkOutput:
     timing_error_s: np.ndarray       # (batch,)
 
 
-def transmit_uplink(rng, samples, condition, config, with_impairments=True):
-    """Send one slot of time samples, shape (batch, samples), through the uplink."""
+def transmit_uplink(rng, samples, condition, config, with_impairments=True,
+                    previous=None, start_s=0.0):
+    """Send one slot of time samples, shape (batch, samples), through the uplink.
+
+    To follow the same devices over time, pass an earlier output as ``previous`` and
+    the start time of the slot. The channel then continues, and the frequency and timing
+    errors stay the same, because they belong to the device. The interferer changes.
+    """
     system, settings = config.system, config.impairments
     if (system.num_tx_antennas, system.num_rx_antennas) != (1, 1):
         raise NotImplementedError("Only antenna stage A (1 x 1) is supported")
@@ -65,11 +71,13 @@ def transmit_uplink(rng, samples, condition, config, with_impairments=True):
         limit_hz = settings.max_frequency_error_ppm * 1e-6 * system.carrier_frequency_hz
         offset_hz = rng.uniform(-limit_hz, limit_hz, batch)
         timing_s = rng.uniform(0, settings.max_timing_error_samples, batch) / rate
+    if previous is not None:
+        offset_hz, timing_s = previous.frequency_offset_hz, previous.timing_error_s
 
     # Power after the amplifier is the reference, so the SINR setting stays correct
-    channels = draw()
+    channels = draw() if previous is None else previous.channels
     signal_power = np.mean(np.abs(samples) ** 2)
-    received = channels.apply(samples, rate, timing_s)
+    received = channels.apply(samples, rate, timing_s, start_s)
     if with_impairments:
         received = impairments.frequency_offset(received, offset_hz, rate)
 

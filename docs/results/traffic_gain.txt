@@ -1,0 +1,17 @@
+$ python scripts/traffic_gain.py
+
+MCS 5, 4-point constellation
+  Bits in one slot with 2, 1 and 0 pilot symbols: [5376, 5888, 5888], gain 9.5%, 9.5%
+  Resource blocks for a voice-like packet of 320 bits: [3, 3, 3]
+  Resource blocks for a small message of 1000 bits: [10, 9, 9]
+  Resource blocks for a part of a large upload of 12000 bits: [112, 104, 104]
+MCS 13, 16-point constellation
+  Bits in one slot with 2, 1 and 0 pilot symbols: [14088, 15112, 15112], gain 7.3%, 7.3%
+  Resource blocks for a voice-like packet of 320 bits: [2, 2, 2]
+  Resource blocks for a small message of 1000 bits: [4, 4, 4]
+  Resource blocks for a part of a large upload of 12000 bits: [44, 40, 40]
+MCS 22, 64-point constellation
+  Bits in one slot with 2, 1 and 0 pilot symbols: [28680, 31240, 31240], gain 8.9%, 8.9%
+  Resource blocks for a voice-like packet of 320 bits: [1, 1, 1]
+  Resource blocks for a small message of 1000 bits: [2, 2, 2]
+  Resource blocks for a part of a large upload of 12000 bits: [22, 20, 20]
