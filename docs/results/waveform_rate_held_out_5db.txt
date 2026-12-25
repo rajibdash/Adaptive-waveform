@@ -1,0 +1,5 @@
+$ python scripts/evaluate_waveforms.py rate --split held_out --sinr 5 --devices 150
+
+held_out, 5 dB, 60 m/s: classical 1.462 standard 1.508 fixed 1.507 adaptive 1.569 | standard/classical +3.1% ±0.2, fixed/standard -0.0% ±0.7, adaptive/standard +4.1% ±0.5, adaptive/fixed +4.1% ±0.4
+held_out, 5 dB, 100 m/s: classical 1.482 standard 1.531 fixed 1.542 adaptive 1.597 | standard/classical +3.3% ±0.3, fixed/standard +0.7% ±0.7, adaptive/standard +4.3% ±0.5, adaptive/fixed +3.5% ±0.4
+held_out, 5 dB, all speeds: classical 1.472 standard 1.520 fixed 1.525 adaptive 1.583 | standard/classical +3.2% ±0.2, fixed/standard +0.3% ±0.5, adaptive/standard +4.2% ±0.3, adaptive/fixed +3.8% ±0.3

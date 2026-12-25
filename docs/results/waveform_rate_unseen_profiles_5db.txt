@@ -1,0 +1,8 @@
+$ python scripts/evaluate_waveforms.py rate --split unseen_profiles --sinr 5 --devices 30
+
+unseen_profiles, 5 dB, 0 m/s: classical 1.683 standard 1.719 fixed 1.705 adaptive 1.775 | standard/classical +2.1% ±0.3, fixed/standard -0.8% ±1.2, adaptive/standard +3.3% ±0.8, adaptive/fixed +4.1% ±0.6
+unseen_profiles, 5 dB, 3 m/s: classical 1.558 standard 1.598 fixed 1.572 adaptive 1.646 | standard/classical +2.6% ±0.4, fixed/standard -1.6% ±1.2, adaptive/standard +3.0% ±0.8, adaptive/fixed +4.7% ±0.6
+unseen_profiles, 5 dB, 30 m/s: classical 1.567 standard 1.606 fixed 1.581 adaptive 1.649 | standard/classical +2.5% ±0.4, fixed/standard -1.5% ±1.1, adaptive/standard +2.7% ±0.7, adaptive/fixed +4.3% ±0.6
+unseen_profiles, 5 dB, 60 m/s: classical 1.454 standard 1.489 fixed 1.499 adaptive 1.564 | standard/classical +2.4% ±0.4, fixed/standard +0.7% ±1.2, adaptive/standard +5.0% ±0.9, adaptive/fixed +4.3% ±0.6
+unseen_profiles, 5 dB, 100 m/s: classical 1.470 standard 1.517 fixed 1.507 adaptive 1.580 | standard/classical +3.2% ±0.5, fixed/standard -0.7% ±1.0, adaptive/standard +4.1% ±0.7, adaptive/fixed +4.8% ±0.5
+unseen_profiles, 5 dB, all speeds: classical 1.546 standard 1.586 fixed 1.573 adaptive 1.643 | standard/classical +2.5% ±0.2, fixed/standard -0.8% ±0.5, adaptive/standard +3.6% ±0.4, adaptive/fixed +4.4% ±0.3

@@ -5,6 +5,7 @@
     coded        transport blocks with the LDPC code of 5G
     radio        PAPR and ACLR against the limits in constraints.yaml
     calibration  whether the soft bits are as certain as they claim
+    signal       what the encoders have learned to send
     robustness   one change at a time, mostly outside the range of the training
 
 Four systems are compared, and all of them meet the same channels:
@@ -37,6 +38,7 @@ ROOT = Path(__file__).parents[1]
 SPLITS = ("training", "held_out", "unseen_profiles")
 # Block sizes for the coded test, in data bits per grid position
 EFFICIENCIES = np.arange(0.25, 4.76, 0.25)
+GROUP_RESOURCE_BLOCKS = 400  # Devices times resource blocks that are simulated at once
 
 
 def interval(values):
@@ -135,6 +137,38 @@ def check_calibration(pairs, config, arguments):
                   + ", ".join(f"{a:.3f} -> {b:.3f}" for a, b, _ in rows), flush=True)
 
 
+def check_signal(pairs, config, arguments):
+    """Pilot share of each position, and the signal points of the strongest pilot position.
+
+    The pilot share is the power of the average point divided by the total power: 1 for a
+    pilot, 0 for normal data.
+    """
+    for name in ("standard", "fixed", "adaptive"):
+        for speed in arguments.speeds:
+            for sinr in arguments.sinr:
+                context = context_vector(torch.tensor([arguments.delay * 1e-9]),
+                                         torch.tensor([config.system.max_doppler_hz(speed)]),
+                                         torch.tensor([float(sinr)]))
+                with torch.no_grad():
+                    table = pairs[name].encoder(context)[0].numpy()
+                power = np.mean(np.abs(table) ** 2, axis=-1)
+                share = np.abs(table.mean(-1)) ** 2 / power
+                print(f"{name}, {speed:g} m/s, {sinr:g} dB: average pilot share "
+                      f"{np.sum(share * power) / power.sum():.4f}")
+                for comb, label in enumerate(("even", "odd")):
+                    print(f"  {label} subcarriers, share: "
+                          + " ".join(f"{v:.3f}" for v in share[:, comb]))
+                    print(f"  {label} subcarriers, power: "
+                          + " ".join(f"{v:.3f}" for v in power[:, comb]))
+                if name == "standard":
+                    continue
+                pilot = np.unravel_index(share.argmax(), share.shape)
+                data = np.unravel_index(share.argmin(), share.shape)
+                for label, place in (("most pilot", pilot), ("least pilot", data)):
+                    print(f"  points, {label}, symbol {place[0]}, comb {place[1]}: "
+                          + " ".join(f"{v.real:.3f}{v.imag:+.3f}j" for v in table[place]))
+
+
 def stress_case(config, normal, case):
     """Configuration, real channel and wrong beliefs of one case in robustness.yaml."""
     case = dict(case)
@@ -160,8 +194,13 @@ def check_robustness(pairs, config, arguments):
         if arguments.cases and name not in arguments.cases:
             continue
         changed, condition, mismatch = stress_case(config, settings["normal"], case)
-        rates = {system: evaluation.link_rate(pair, condition, changed, arguments.devices, 1,
-                                              **mismatch) for system, pair in pairs.items()}
+        # Wide signals need much memory, so the devices are simulated in small groups
+        group = max(1, GROUP_RESOURCE_BLOCKS * 12 // changed.system.num_subcarriers)
+        starts = range(0, arguments.devices, group)
+        rates = {system: np.concatenate([
+            evaluation.link_rate(pair, condition, changed,
+                                 min(group, arguments.devices - start), 1 + start, **mismatch)
+            for start in starts]) for system, pair in pairs.items()}
         print_rates(name, rates)
         for system in SCHEMES:
             mean, half = interval(rates[system] - rates["classical"])
@@ -170,7 +209,8 @@ def check_robustness(pairs, config, arguments):
 
 
 CHECKS = {"rate": check_rate, "coded": check_coded, "radio": check_radio,
-          "calibration": check_calibration, "robustness": check_robustness}
+          "calibration": check_calibration, "robustness": check_robustness,
+          "signal": check_signal}
 
 
 def main():

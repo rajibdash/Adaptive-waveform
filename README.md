@@ -14,7 +14,7 @@
 
 **Purpose**: AI dynamically constructs context-aware OFDM-based waveforms over the air (OTA), depending on real-time multipath profiles and mobility indexes, going beyond fixed OFDM configurations as baseline.
 
-**Status**: The current research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent, the standard 5G link and a first neural encoder and decoder exist. A first interim result exists: in simulation, the learned waveform that follows the channel delivers 4 to 10% more data than the best standard signal with an equal decoder. The training is not finished yet.
+**Status**: The current research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent, the standard 5G link and trained neural encoders and decoders exist. In simulation, the learned waveform that follows the channel delivers 4 to 10% more data than the best standard signal with an equal decoder. This is one training run with one antenna, and no radio test.
 
 # Contents
 
@@ -251,18 +251,22 @@ All results come from this repository's simulations and calculations. None is fr
 * **Standard link against 3GPP:** all four tested requirements of TS 38.104 are met. The link reaches 70% of the maximum throughput with about 3 dB less signal than required. Its receiver knows the channel statistics, which a real one must estimate.
 * **Standard link on this project's channels** (15 dB SINR, 100 ns): with 2 pilot symbols it delivers 1.7 bits per resource element at 3 m/s, 1.6 at 30 m/s and 1.1 at 100 m/s. With only 1 pilot symbol it delivers 28% less at 3 m/s and 65% less at 100 m/s. **This differs from the ideal calculation in section 1,** which leaves out phase noise. The strength of the phase noise is an assumption, so this is not a final value. With 3 pilot symbols shared with data, it delivers 50% more than with 2 full ones at 100 m/s.
 
-**Learned waveform: interim result**
+**Learned waveform**
 
-The training was not finished when this was measured. All values come from the complete simulator, averaged over 39 channels (three profiles, 0 to 100 m/s). They count the bits that an ideal code could deliver.
+The training is finished. All values come from the complete simulator, averaged over 39 channels (three profiles, 0 to 100 m/s). They count the bits that an ideal code could deliver. The uncertainty is at most ±0.5 percentage points.
 
-* **Neural decoder instead of the classical receiver, same standard signal:** 3% more data at 5 dB SINR, 8% at 15 dB, 10% at 25 dB.
-* **Adaptive waveform instead of the standard signal, both with a neural decoder:** 4% more at 5 dB, 7% at 15 dB, 10% at 25 dB. The uncertainty is about ±0.5 percentage points.
-* **Two pairs of speed and delay that were never trained** (15 dB): 8% more. The gain holds there.
-* **What following the channel adds** to one fixed learned waveform: 5% at 5 dB, but only 1% at 15 and 25 dB. **Most of the gain at high SINR comes from the learned signal itself, not from adapting it.**
-* **Speed:** the gain does not clearly grow with speed. This expectation is not confirmed so far.
-* **Transmit limits:** the ACLR of 34 dB meets the limit of 30 dB. The PAPR is 10.9 dB at full bandwidth, less than 0.1 dB above CP-OFDM in the same measurement. That is practically equal, but not below the limit.
+* **Adaptive waveform instead of the best standard signal, both with a neural decoder:** 3.6% more data at 5 dB SINR, 6.5% at 15 dB, 9.5% at 25 dB.
+* **What following the channel adds** to one fixed learned waveform: 3.9% at 5 dB, but only 0.8% at 15 dB and 0.9% at 25 dB. **With a weak signal, the whole gain comes from following the channel. With a good signal, most of it comes from the learned signal itself.**
+* **Neural decoder instead of the classical receiver, same standard signal:** 2.7% more at 5 dB, 8.6% at 15 dB, 9.7% at 25 dB.
+* **Two pairs of speed and delay that were never trained:** 4.2% more at 5 dB, 7.6% at 15 dB and 8.1% at 25 dB. The gain holds there.
+* **Speed:** the gain does not clearly grow with speed. This expectation is not confirmed.
+* **What was learned:** the network keeps the places of the pilots, but lets them carry data as well. It makes them stronger for fast users.
+* **Two channel profiles that were never trained:** 3.6% more at 5 dB, 6.7% at 15 dB and 9.4% at 25 dB. The gain holds there as well.
+* **Transmit limits:** the ACLR of 34 dB meets the limit of 30 dB. At full bandwidth, the PAPR of the adaptive waveform is 10.8 dB, and 10.9 dB for the fixed one. CP-OFDM has 10.8 dB in the same measurement. The limit of 10.7 dB is therefore narrowly missed by all three.
 
-Still missing: the finished training, tests with the real LDPC code, the honesty of the soft bits, the stress test, and other random seeds of the training.
+Still running: tests with the real LDPC code, the honesty of the soft bits and the stress test. Other random seeds of the training are open.
+
+The research paper explains the work for software designers: [paper (PDF)](docs/paper/adaptive-waveform-paper.pdf).
 
 The output of every check is saved in `docs/results/`. Trained models are stored in `results/`, which is not part of the repository.
 
@@ -287,7 +291,7 @@ Details: [users and traffic](docs/15-users-and-traffic.md), [operator benefits a
 
 # 10. Open problems
 
-1. **The main idea is only partly supported.** The interim result is positive, but it comes from one training run, an ideal code and one antenna. Following the channel adds little at high SINR.
+1. **The main idea is only partly supported.** The result is positive, but it comes from one training run, one antenna and exact channel statistics. Following the channel adds little at high SINR.
 2. **Low speed cannot be measured from SRS alone.** The 4 symbols last only 0.14 ms. In that time, the phase noise of the oscillators looks like movement. Without phase noise the error disappears in the simulation. *Possible solution:* compare SRS of different 5 ms cycles.
 3. **One measurement is not enough.** For a single device it varies widely, so the agent needs an average over several cycles. That makes it slower to react.
 4. **One antenna and one layer only.** MU-MIMO is planned with 2 and then 4 devices, one layer each. It needs a channel model with angles.
@@ -300,9 +304,9 @@ Details: [all 90 items of technical debt, by layer](docs/18-technical-debt.md), 
 
 The work has five phases. WI is the number of the work item.
 
-* **Phase 1: baselines (now).** The standard link (WI-3) works and agrees with theory and 3GPP values. Some comparison runs are missing. The neural decoder (WI-4) has an interim result. *Finished when* it is compared fairly with the standard receiver and its soft bits are checked.
-* **Phase 2: one learned waveform (WI-5).** Interim result. *Finished when* it meets the PAPR and ACLR limits and is compared with phase 1.
-* **Phase 3: a waveform that follows the context (WI-6, WI-8).** Interim result. *Finished when* it is known whether it beats everything before. **This answers the main question.**
+* **Phase 1: baselines (now).** The standard link (WI-3) works and agrees with theory and 3GPP values. Some comparison runs are missing. The neural decoder (WI-4) is trained and compared. *Finished when* it is compared fairly with the standard receiver and its soft bits are checked.
+* **Phase 2: one learned waveform (WI-5).** Trained and compared. *Finished when* it meets the PAPR and ACLR limits and is compared with phase 1.
+* **Phase 3: a waveform that follows the context (WI-6, WI-8).** Trained and compared, with one training run. *Finished when* it is known whether it beats everything before. **This answers the main question.**
 * **Phase 4: complete system (WI-7, WI-12, WI-13, WI-14).** Full control cycle, several users and antennas, model updates. Open.
 * **Phase 5: real radio (WI-9, WI-10, WI-11).** Real-time C++ code, radio test and publication. Open.
 
@@ -425,18 +429,18 @@ Today, E/// follows below ways in short ...
 
 * **Measuring the mobility is difficult.** Low speed cannot be read from a single sounding signal yet.
 
-* **A learned waveform can carry more data in simulation.** In the interim result it beats the best standard signal by 4 to 10%, with the same decoder.
+* **A learned waveform can carry more data in simulation.** It beats the best standard signal by 4 to 10%, with the same decoder.
 
 **What is not shown?**
 
-* **Whether the gain remains** with the finished training, a real code and measured instead of exact channel values.
-* **That following the channel is worth its effort.** At high SINR, one fixed learned waveform is almost as good.
+* **Whether the gain remains** with other random seeds of the training and with measured instead of exact channel values.
+* **That following the channel is always worth its effort.** It is needed at low SINR. At high SINR, one fixed learned waveform is almost as good.
 * Any gain in a real network, with real radios, many users or several antennas.
 
 **What follows from this?**
 
 * Saving pilots alone is not a strong enough reason for a learned waveform. The gain has to come from better symbols and better spreading over time and frequency, above all at high speed.
-* If most of the gain comes from the learned signal itself, a single fixed waveform would be the simpler first product. It needs no waveform index and no fast channel measurement.
+* For users with a good signal, a single fixed waveform would be the simpler first product. It needs no waveform index and no fast channel measurement. For users with a weak signal it brings nothing, and the waveform has to follow the channel.
 
 # 15. Disclaimer
 

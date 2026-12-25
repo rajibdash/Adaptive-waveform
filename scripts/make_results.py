@@ -49,6 +49,7 @@ NETWORK_RUNS = {
        for sinr in ("5", "15", "25")},
     **{f"waveform_coded_{speed}mps": ["evaluate_waveforms.py", "coded", "--speeds", speed,
                                       "--devices", "400"] for speed in ("3", "30", "100")},
+    "waveform_signal": ["evaluate_waveforms.py", "signal"],
     "waveform_radio": ["evaluate_waveforms.py", "radio", "--devices", "100"],
     "waveform_robustness_channel": [
         "evaluate_waveforms.py", "robustness", "--devices", "200", "--cases", "normal",

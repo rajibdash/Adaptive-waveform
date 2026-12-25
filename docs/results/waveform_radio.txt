@@ -1,0 +1,9 @@
+$ python scripts/evaluate_waveforms.py radio --devices 100
+
+Limits: PAPR of CP-OFDM (10.7 dB at 51 resource blocks), ACLR 30 dB
+4 resource blocks, standard: PAPR 9.69 dB (highest 9.86), lowest ACLR 40.2 dB
+4 resource blocks, fixed: PAPR 9.53 dB (highest 9.53), lowest ACLR 40.3 dB
+4 resource blocks, adaptive: PAPR 9.62 dB (highest 9.79), lowest ACLR 40.2 dB
+51 resource blocks, standard: PAPR 10.77 dB (highest 10.78), lowest ACLR 34.3 dB
+51 resource blocks, fixed: PAPR 10.89 dB (highest 10.89), lowest ACLR 34.3 dB
+51 resource blocks, adaptive: PAPR 10.80 dB (highest 10.86), lowest ACLR 34.3 dB

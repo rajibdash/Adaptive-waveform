@@ -15,10 +15,10 @@
 
 This section takes the purpose sentence apart, says what each phrase means in this project, and shows how far it is.
 
-* **AI dynamically constructs:** A neural encoder shapes the symbols on the OFDM grid. See [levels](#what-constructs-means). *Status:* Designed. No learned waveform exists yet (WI-5, WI-6).
-* **Context-aware:** The waveform depends on the measured multipath, mobility and SINR. *Status:* Measurement exists and is tested. Using it in the encoder is WI-6.
+* **AI dynamically constructs:** A neural encoder shapes the symbols on the OFDM grid. See [levels](#what-constructs-means). *Status:* Trained and tested in simulation (WI-5, WI-6), see [results](16-results.md#observations).
+* **Context-aware:** The waveform depends on the measured multipath, mobility and SINR. *Status:* The encoder uses all three, but so far with exact values. Measurement exists and is tested. Connecting both is open.
 * **Over the air:** The signal and the adaptation must work on a real radio link, not only in simulation. *Status:* Not started (WI-8, WI-9).
-* **Real-time:** Each part reacts at the speed its input changes. See [the loops](#what-real-time-means). *Status:* The agent rules exist. Learned parts are open.
+* **Real-time:** Each part reacts at the speed its input changes. See [the loops](#what-real-time-means). *Status:* The agent rules exist. They are not connected to the trained networks yet.
 * **Multipath profile:** How the received power is spread over delay. *Status:* Only its width, the RMS delay spread, is used so far. See [below](#multipath-profile).
 * **Mobility index:** How fast the channel changes compared with the OFDM signal. *Status:* Defined [below](#mobility-index). Doppler is measured.
 * **Beyond fixed OFDM configurations:** More freedom than choosing between numerologies, CP lengths and pilot patterns, but still on the OFDM structure. *Status:* Compared with the *best* fixed configuration in WI-5 and WI-6.

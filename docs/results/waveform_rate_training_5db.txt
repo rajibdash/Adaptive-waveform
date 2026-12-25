@@ -1,0 +1,8 @@
+$ python scripts/evaluate_waveforms.py rate --split training --sinr 5 --devices 30
+
+training, 5 dB, 0 m/s: classical 1.611 standard 1.651 fixed 1.650 adaptive 1.713 | standard/classical +2.5% ±0.4, fixed/standard -0.0% ±1.2, adaptive/standard +3.8% ±0.8, adaptive/fixed +3.8% ±0.6
+training, 5 dB, 3 m/s: classical 1.670 standard 1.718 fixed 1.695 adaptive 1.768 | standard/classical +2.8% ±0.4, fixed/standard -1.3% ±0.8, adaptive/standard +2.9% ±0.6, adaptive/fixed +4.3% ±0.4
+training, 5 dB, 30 m/s: classical 1.534 standard 1.573 fixed 1.550 adaptive 1.615 | standard/classical +2.6% ±0.3, fixed/standard -1.5% ±1.1, adaptive/standard +2.7% ±0.7, adaptive/fixed +4.2% ±0.5
+training, 5 dB, 60 m/s: classical 1.545 standard 1.580 fixed 1.618 adaptive 1.671 | standard/classical +2.3% ±0.3, fixed/standard +2.4% ±1.6, adaptive/standard +5.8% ±1.1, adaptive/fixed +3.3% ±0.7
+training, 5 dB, 100 m/s: classical 1.492 standard 1.545 fixed 1.553 adaptive 1.606 | standard/classical +3.5% ±0.5, fixed/standard +0.5% ±1.0, adaptive/standard +4.0% ±0.7, adaptive/fixed +3.4% ±0.5
+training, 5 dB, all speeds: classical 1.579 standard 1.621 fixed 1.618 adaptive 1.680 | standard/classical +2.7% ±0.2, fixed/standard -0.2% ±0.5, adaptive/standard +3.6% ±0.3, adaptive/fixed +3.9% ±0.2

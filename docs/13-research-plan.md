@@ -81,7 +81,7 @@ where each $\eta$ is the fraction of resources used by that overhead and $R_{gro
 
 ## Work items
 
-**Status:** WI-2 passes its completion check for antenna stage A. A first version of WI-14 exists. WI-3 passes its completion check for the standard link with one antenna port, see below. For WI-4 to WI-6 an [interim result](16-results.md#observations) exists. All other items are open. Each one is finished only when its completion check is met.
+**Status:** WI-2 passes its completion check for antenna stage A. A first version of WI-14 exists. WI-3 passes its completion check for the standard link with one antenna port, see below. For WI-4 to WI-6, [results of one training run](16-results.md#observations) exist. All other items are open. Each one is finished only when its completion check is met.
 
 **WI-3 result.** `scripts/check_standard_link.py` compares the link with two references:
 

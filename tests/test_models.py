@@ -265,7 +265,7 @@ def test_evaluation_script_compares_all_systems(tmp_path):
                      CONFIG.training)
     small = ["--models", tmp_path, "--devices", "4", "--sinr", "10"]
     for check, extra in (("rate", ["--split", "held_out"]), ("coded", ["--speeds", "3"]),
-                         ("radio", ["--speeds", "3"]), ("calibration", ["--speeds", "3"]),
+                         ("radio", ["--speeds", "3"]), ("calibration", ["--speeds", "3"]), ("signal", ["--speeds", "3"]),
                          ("robustness", ["--cases", "normal", "speed_unknown_too_low",
                                          "weaker_amplifier", "one_resource_block"])):
         result = subprocess.run(

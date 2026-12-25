@@ -50,27 +50,37 @@ These are 12 simulated devices with 50 slots each, from `scripts/check_baseline.
 
 Outputs with phase noise: [3 m/s](results/baseline_3mps.txt), [30 m/s](results/baseline_30mps.txt), [100 m/s](results/baseline_100mps.txt). Without: [3 m/s](results/baseline_3mps_no_phase_noise.txt), [30 m/s](results/baseline_30mps_no_phase_noise.txt), [100 m/s](results/baseline_100mps_no_phase_noise.txt). Files marked as stopped do not contain all settings, and DFT-s-OFDM is missing.
 
-**11. Interim: a learned waveform delivers more data than the best standard signal.** Measured before the training was finished, with an ideal code. All systems met the same channels, and the values are bits per grid position:
+**11. A learned waveform delivers more data than the best standard signal.** All systems met the same channels. The values are bits per grid position with an ideal code:
 
 | SINR | Classical | Standard, neural decoder | Fixed learned | Adaptive learned |
 |---|---|---|---|---|
-| 5 dB | 1.52 | 1.56 | 1.55 | 1.63 |
-| 15 dB | 3.35 | 3.64 | 3.84 | 3.88 |
-| 25 dB | 4.46 | 4.91 | 5.32 | 5.38 |
+| 5 dB | 1.58 | 1.62 | 1.62 | 1.68 |
+| 15 dB | 3.42 | 3.71 | 3.92 | 3.96 |
+| 25 dB | 4.50 | 4.93 | 5.36 | 5.41 |
 
-The adaptive waveform gains 4.1% (±0.6), 6.6% (±0.5) and 9.5% (±0.4) over the standard signal with an equal decoder. The ranges are 95% intervals over 390 simulated devices for each SINR. They do not contain the spread between training runs. Compared with the *fixed* learned waveform it gains 4.6%, 1.1% and 1.0%. *Meaning:* the learned signal helps, but following the channel matters mainly at low SINR. Hypothesis H2, a gain that grows with speed, is not confirmed. [5 dB](results/interim_waveform_rate_5db.txt), [15 dB](results/interim_waveform_rate_15db.txt), [25 dB](results/interim_waveform_rate_25db.txt), [channels never trained](results/interim_waveform_rate_held_out_15db.txt), [PAPR and ACLR](results/interim_waveform_radio.txt)
+The adaptive waveform gains 3.6% (±0.3), 6.5% (±0.2) and 9.5% (±0.2) over the standard signal with an equal decoder. The ranges are 95% intervals over 1170 simulated devices for each SINR. They do not contain the spread between training runs. For the two pairs of speed and delay that were never trained, the gain is 4.2%, 7.6% and 8.1% (±0.3) at 5, 15 and 25 dB. [5 dB](results/waveform_rate_training_5db.txt), [15 dB](results/waveform_rate_training_15db.txt), [25 dB](results/waveform_rate_training_25db.txt), [never trained, 5 dB](results/waveform_rate_held_out_5db.txt), [never trained, 15 dB](results/waveform_rate_held_out_15db.txt), [never trained, 25 dB](results/waveform_rate_held_out_25db.txt)
+
+**12. Following the channel matters at low SINR.** Compared with the *fixed* learned waveform, the adaptive one gains 3.9% (±0.2), 0.8% (±0.1) and 0.9% (±0.1) at 5, 15 and 25 dB. At 5 dB the fixed one is not better than the standard (−0.2% ±0.5). *Meaning:* hypothesis H2, a gain that grows with speed, is not confirmed. At 25 dB the gain over the standard is even smaller at 100 m/s (7.6%) than at 3 m/s (10.1%).
+
+**13. The network turns pilots into partial pilots.** It keeps the pilot places of the standard signal from which the training started, but these places also carry data. At 15 dB the known part takes 4.7% of the power at 3 m/s and 6.2% at 100 m/s. The standard signal spends 7.1% and 10.7%. *Meaning:* the waveform does react to mobility, as intended. [Output](results/waveform_signal.txt)
+
+**14. The gain holds for unknown channel profiles.** For TDL-B and TDL-E, which were never trained, the adaptive waveform gains 3.6% (±0.4), 6.7% (±0.2) and 9.4% (±0.2) at 5, 15 and 25 dB. [5 dB](results/waveform_rate_unseen_profiles_5db.txt), [15 dB](results/waveform_rate_unseen_profiles_15db.txt), [25 dB](results/waveform_rate_unseen_profiles_25db.txt)
+
+**15. The ACLR limit is met, the PAPR limit narrowly not.** The ACLR is at least 34.3 dB at full bandwidth, and the limit is 30 dB. At full bandwidth, the PAPR of the adaptive waveform is 10.8 dB, and 10.9 dB for the fixed one. CP-OFDM has 10.8 dB in the same measurement. The limit of 10.7 dB is therefore narrowly missed by all three. [Output](results/waveform_radio.txt)
+
+**Still running:** the real LDPC code, the soft-bit quality and the stress test.
 
 ## Outcome so far
 
 * **Only partly supported:** that the best setting differs between users. The ideal calculation shows it. In the complete link with the assumed phase noise, 3 pilot symbols shared with data were the best tested setting at 3, 30 and 100 m/s (15 dB SINR, 100 ns). Other SINR values are still missing.
 * **Corrected:** the first claim about measurement accuracy. It was true for averages over many channels, but not for one device.
 * **New requirement:** OLLA, the context measurement and the agent need matching speeds. See [OLLA](06-link-and-capacity.md#outer-loop-link-adaptation-olla-in-detail).
-* **Interim answer:** a learned waveform beats the best standard setting in simulation, see observation 11. The final result is open.
+* **Answer so far:** a learned waveform beats the best standard setting in simulation, see observations 11 to 15. Other random seeds, several antennas and measured channel values are open.
 
 ## Which results are still missing
 
 * Standard link with DFT-s-OFDM on this project's channels, other SINR values and other delay spreads (WI-3)
-* Final results of the neural decoder and the learned waveforms, with soft-bit quality, real coding and the stress test (WI-4 to WI-6)
+* Learned waveforms with other random seeds, wider bandwidth in training, and measured instead of exact channel values (WI-4 to WI-6)
 * Gain for a complete cell with many users and real traffic (WI-7)
 * Anything measured on a real radio (WI-9)
 

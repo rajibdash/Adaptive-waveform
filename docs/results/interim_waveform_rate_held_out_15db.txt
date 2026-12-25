@@ -1,8 +1,0 @@
-INTERIM RESULT of 2026-12-25. The training was not finished: standard after the first part
-(2000 steps) and 300 steps of the second, fixed and adaptive after 1800 of 2000 steps of the first part.
-
-$ python scripts/evaluate_waveforms.py rate --split held_out --sinr 15 --devices 60
-
-held_out, 15 dB, 60 m/s: classical 3.255 standard 3.460 fixed 3.694 adaptive 3.713 | standard/classical +6.3% ±0.7, fixed/standard +6.8% ±0.6, adaptive/standard +7.3% ±0.7, adaptive/fixed +0.5% ±0.4
-held_out, 15 dB, 100 m/s: classical 3.256 standard 3.476 fixed 3.752 adaptive 3.770 | standard/classical +6.7% ±0.6, fixed/standard +8.0% ±0.5, adaptive/standard +8.5% ±0.6, adaptive/fixed +0.5% ±0.3
-held_out, 15 dB, all speeds: classical 3.255 standard 3.468 fixed 3.723 adaptive 3.742 | standard/classical +6.5% ±0.5, fixed/standard +7.4% ±0.4, adaptive/standard +7.9% ±0.5, adaptive/fixed +0.5% ±0.3

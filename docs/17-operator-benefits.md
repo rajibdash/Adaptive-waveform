@@ -6,7 +6,7 @@
 
 **In short:** What an operator could gain, where it pays off, what it costs, and how it could be introduced step by step.
 
-> **How to read the numbers.** Only an [interim result](16-results.md#observations) of the adaptive waveform exists, from simulation. The numbers below are ideal limits or simple models from this repository. They show the possible size of an effect and are not a promise.
+> **How to read the numbers.** The adaptive waveform has only been tested [in simulation](16-results.md#observations), with one training run. The numbers below are ideal limits or simple models from this repository. They show the possible size of an effect and are not a promise.
 
 **On this page**
 
