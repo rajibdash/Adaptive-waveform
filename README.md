@@ -372,19 +372,22 @@ Today, E/// follows below ways in short ...
 
 # 14. Conclusions
 
-**What is shown**
+**What is shown?**
 
 * **The standard 5G uplink works in simulation** and meets the four tested 3GPP requirements. This gives a trusted reference.
+
 * **Fast users need more pilots.** The numbers are in section 8. With the assumed phase noise, 3 pilot symbols shared with data were the best tested setting at all three speeds. That different users need *different* settings is so far shown only by the ideal calculation.
+
 * **The room for saving pilots is small.** Compared with the best standard setting, a waveform without pilots has at most 7.7% more positions for data.
+
 * **Measuring the mobility is difficult.** Low speed cannot be read from a single sounding signal yet.
 
-**What is not shown**
+**What is not shown?**
 
-* **Whether AI can build a better waveform.** The training is running, so the main question is open.
+* **Whether AI can build a better waveform.?** The training is running, so the main question is open.
 * Any gain in a real network, with real radios, many users or several antennas.
 
-**What follows from this**
+**What follows from this?**
 
 * Saving pilots alone is not a strong enough reason for a learned waveform. The gain has to come from better symbols and better spreading over time and frequency, above all at high speed.
 * If it does not win, this is also a result: it shows where standard OFDM is good enough.
