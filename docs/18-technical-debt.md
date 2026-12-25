@@ -4,7 +4,7 @@
 
 **Author**: Rajib Dash · Step 18 of 18 · [Glossary](glossary.md) · Numbers such as [5]: [references](references.md)
 
-**In short:** Everything known to be missing, simplified or unverified, layer by layer, with its priority and the way to close it. 89 items: 4 blockers, 24 high, 52 medium and 9 low. The list was compared with the uplink chapters of the 3GPP specifications.
+**In short:** Everything known to be missing, simplified or unverified, layer by layer, with its priority and the way to close it. 88 items: 4 blockers, 23 high, 52 medium and 9 low. The list was compared with the uplink chapters of the 3GPP specifications.
 
 **On this page**
 
@@ -13,7 +13,7 @@
 * [Layer 3: RRC and mobility](#layer-3-rrc-and-mobility): 8 items
 * [Interfaces between network parts](#interfaces-between-network-parts): 6 items
 * [AI/ML and model operation](#aiml-and-model-operation): 10 items, 1 blocker
-* [Software, tests and documents](#software-tests-and-documents): 11 items
+* [Software, tests and documents](#software-tests-and-documents): 10 items
 * [Decisions needed from people](#decisions-needed-from-people): 4 items, 2 blockers
 * [Check against the 3GPP specifications](#check-against-the-3gpp-specifications)
 
@@ -137,7 +137,6 @@
 
 ## Software, tests and documents
 
-* **SW-01 · High.** The workflow that runs all tests on GitHub is new and has not yet shown a successful run. *Close by:* First successful run.
 * **SW-02 · High.** The Docker image has never been built, so the training environment is unproven. *Close by:* Computer with Docker.
 * **SW-03 · High.** C++ contains only timing calculations. OFDM, LDPC and inference are missing. *Close by:* WI-11.
 * **SW-04 · Medium.** Package versions are lower limits only, so a later installation may behave differently. *Close by:* Lock file.

@@ -78,7 +78,7 @@ An ideal calculation with this project's settings shows the effect:
 
 *Calculated upper limits for one antenna and 100 ns delay spread, from `scripts/check_adaptation_need.py`. They leave out frequency errors and phase noise. Section 8 shows what remains in a complete link.*
 
-**So no single setting is the best for every user.** The number of pilots is only the easiest example, and changing it needs no AI. **The goal of the project goes further:** the constellation and the way bits are spread over the slot shall be learned and adapted as well. Standard 5G keeps these fixed.
+**In this calculation, no single setting is the best for every user.** The number of pilots is only the easiest example, and changing it needs no AI. **The goal of the project goes further:** the constellation and the way bits are spread over the slot shall be learned and adapted as well. Standard 5G keeps these fixed.
 
 Details: [purpose](docs/01-purpose.md), [concept and research](docs/02-concept-and-research.md)
 
@@ -212,7 +212,7 @@ All results come from this repository's simulations and calculations. None is fr
 * **PAPR:** 7.5 dB for DFT-s-OFDM and 10.7 dB for CP-OFDM with one layer.
 * **LDPC coding chain:** block sizes agree with ten reference channels of 3GPP TS 38.104.
 * **Standard link against 3GPP:** all four tested requirements of TS 38.104 are met. The link reaches 70% of the maximum throughput with about 3 dB less signal than required. Its receiver knows the channel statistics, which a real one must estimate.
-* **Standard link on this project's channels** (15 dB SINR, 100 ns): with 2 pilot symbols it delivers 1.7 bits per resource element at 3 m/s, 1.6 at 30 m/s and 1.1 at 100 m/s. With only 1 pilot symbol it delivers 28% less at 3 m/s and 65% less at 100 m/s. **This differs from the ideal calculation in section 1,** which leaves out phase noise. The strength of the phase noise is an assumption, so this is not a final value. More settings are being simulated.
+* **Standard link on this project's channels** (15 dB SINR, 100 ns): with 2 pilot symbols it delivers 1.7 bits per resource element at 3 m/s, 1.6 at 30 m/s and 1.1 at 100 m/s. With only 1 pilot symbol it delivers 28% less at 3 m/s and 65% less at 100 m/s. **This differs from the ideal calculation in section 1,** which leaves out phase noise. The strength of the phase noise is an assumption, so this is not a final value. With 3 pilot symbols shared with data, it delivers 50% more than with 2 full ones at 100 m/s.
 
 The output of every check is saved in `docs/results/`. A `results/` folder for trained models does not exist yet, because nothing has been trained.
 
@@ -244,7 +244,7 @@ Details: [users and traffic](docs/15-users-and-traffic.md), [operator benefits a
 5. **No GPU and no radio hardware** are available to the project yet.
 6. **Link adaptation (OLLA) and the agent have conflicting speeds.** OLLA needs about 70 ms to settle in an example, but the agent may switch after 20 ms.
 
-Details: [all 89 items of technical debt, by layer](docs/18-technical-debt.md), [limitations](docs/12-evidence-and-limitations.md#limitations)
+Details: [all 88 items of technical debt, by layer](docs/18-technical-debt.md), [limitations](docs/12-evidence-and-limitations.md#limitations)
 
 # 11. Plan
 
@@ -346,7 +346,7 @@ Today, E/// follows below ways in short ...
 **What is shown**
 
 * **The standard 5G uplink works in simulation.** It covers CP-OFDM and DFT-s-OFDM with pilots, receiver, coding, repetition and link adaptation. It agrees with theory and meets the four 3GPP requirements that were tested. This gives a trusted reference for every later comparison.
-* **The best pilot setting depends on the user.** Speed matters most. It also depends on hardware errors, which simple formulas leave out.
+* **The value of more pilots depends on speed.** In the complete link, 3 pilot symbols shared with data deliver about 10% more than 2 full ones at 3 and 30 m/s, and 50% more at 100 m/s. With the assumed phase noise, this one setting was the best tested at all three speeds. That different users need *different* settings is so far shown only by the ideal calculation.
 * **The room for saving pilots is small.** The standard can already send data between the pilots of a single user. A waveform without pilots then has at most 7.7% more positions for data, not 16.7%.
 * **Measuring the mobility is difficult.** Low speed cannot be read from a single sounding signal yet.
 
