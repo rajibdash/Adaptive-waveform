@@ -1,0 +1,11 @@
+INTERIM RESULT of 2026-12-25. The training was not finished: standard after the first part
+(2000 steps) and 300 steps of the second, fixed and adaptive after 1800 of 2000 steps of the first part.
+
+$ python scripts/evaluate_waveforms.py rate --sinr 15 --devices 10
+
+training, 15 dB, 0 m/s: classical 3.471 standard 3.789 fixed 3.972 adaptive 4.022 | standard/classical +9.2% ±1.5, fixed/standard +4.8% ±0.5, adaptive/standard +6.2% ±0.8, adaptive/fixed +1.2% ±0.5
+training, 15 dB, 3 m/s: classical 3.350 standard 3.638 fixed 3.808 adaptive 3.854 | standard/classical +8.6% ±1.3, fixed/standard +4.7% ±0.6, adaptive/standard +5.9% ±0.9, adaptive/fixed +1.2% ±0.4
+training, 15 dB, 30 m/s: classical 3.354 standard 3.704 fixed 3.861 adaptive 3.890 | standard/classical +10.4% ±1.8, fixed/standard +4.3% ±0.6, adaptive/standard +5.0% ±1.1, adaptive/fixed +0.7% ±0.8
+training, 15 dB, 60 m/s: classical 3.420 standard 3.614 fixed 3.913 adaptive 3.953 | standard/classical +5.7% ±1.0, fixed/standard +8.3% ±0.8, adaptive/standard +9.4% ±1.0, adaptive/fixed +1.0% ±0.4
+training, 15 dB, 100 m/s: classical 3.109 standard 3.321 fixed 3.553 adaptive 3.592 | standard/classical +6.8% ±1.3, fixed/standard +7.0% ±1.2, adaptive/standard +8.1% ±1.2, adaptive/fixed +1.1% ±0.6
+training, 15 dB, all speeds: classical 3.352 standard 3.636 fixed 3.835 adaptive 3.876 | standard/classical +8.4% ±0.7, fixed/standard +5.5% ±0.3, adaptive/standard +6.6% ±0.5, adaptive/fixed +1.1% ±0.3

@@ -131,7 +131,7 @@ $$G_{waveform} = \left(MPR_{ref} - MPR_{new}\right) + \left(SINR_{req,ref} - SIN
 
 Ranges use the urban macro model without line of sight [41], outdoors, with ideal combining over all antennas and the full bandwidth given to one device. They compare waveforms and are **not a coverage prediction**. The values come from `scripts/link_budget.py` and `configs/link_budget.yaml`.
 
-**What a learned waveform would be worth.** No gain is claimed yet. This table only converts a gain in dB, *if it is measured*, into coverage under the same path loss model.
+**What a learned waveform would be worth.** No gain in dB has been measured yet. This table only converts a gain in dB, *if it is measured*, into coverage under the same path loss model.
 
 | Total waveform gain | Range | Covered area |
 |---|---|---|

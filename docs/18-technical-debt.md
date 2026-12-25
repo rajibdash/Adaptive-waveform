@@ -127,7 +127,7 @@
 
 ## AI/ML and model operation
 
-* **AI-01 · Blocker.** The neural encoder, decoder and training code exist, but no result has been measured yet. *Close by:* WI-4, WI-5, WI-6.
+* **AI-01 · Blocker.** The neural encoder, decoder and training code exist, but there is only an interim result from one unfinished run. *Close by:* WI-4, WI-5, WI-6.
 * **AI-02 · High.** The check for honest soft bits (calibration) exists, but has not been run on trained networks. *Close by:* WI-4.
 * **AI-03 · High.** Processing time, memory and energy are estimated by hand only. *Close by:* WI-4, WI-11.
 * **AI-04 · Medium.** Rounding to 8 bits for real-time use is not studied. *Close by:* WI-11.

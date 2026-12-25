@@ -139,7 +139,7 @@ Neither needs a change to the standard. The scheduler must then offer suitable g
 5. **The decoder is shared fairly.** Each slice gets a reserved part of the computing capacity. If it is used up, standard OFDM is used and nobody waits.
 6. **The promise does not depend on AI.** The guaranteed rate of a slice is planned with standard OFDM. A gain of the learned waveform is extra capacity.
 
-**What the operator could gain.** Resource blocks saved on large uploads can be given to slices with guarantees. Whether a learned waveform saves any is not proven yet.
+**What the operator could gain.** Resource blocks saved on large uploads can be given to slices with guarantees. An [interim result](16-results.md#observations) points in this direction, but it is not proven yet.
 
 **What is missing.** The agent needs the slice, service class, packet size and delay budget, and the simulator needs a scheduler with several services. This belongs to WI-7, see L2-07 and L2-22 in the [technical debt](18-technical-debt.md).
 

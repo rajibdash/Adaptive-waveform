@@ -1,0 +1,12 @@
+INTERIM RESULT of 2026-12-25. The training was not finished: standard after the first part
+(2000 steps) and 300 steps of the second, fixed and adaptive after 1800 of 2000 steps of the first part.
+
+$ python scripts/evaluate_waveforms.py radio --devices 60 --sinr 5 25 --speeds 3 100
+
+Limits: PAPR of CP-OFDM (10.7 dB at 51 resource blocks), ACLR 30 dB
+4 resource blocks, standard: PAPR 9.65 dB (highest 9.71), lowest ACLR 40.2 dB
+4 resource blocks, fixed: PAPR 9.52 dB (highest 9.52), lowest ACLR 40.4 dB
+4 resource blocks, adaptive: PAPR 9.57 dB (highest 9.68), lowest ACLR 40.3 dB
+51 resource blocks, standard: PAPR 10.85 dB (highest 10.91), lowest ACLR 34.2 dB
+51 resource blocks, fixed: PAPR 10.89 dB (highest 10.89), lowest ACLR 34.3 dB
+51 resource blocks, adaptive: PAPR 10.92 dB (highest 10.98), lowest ACLR 34.3 dB
