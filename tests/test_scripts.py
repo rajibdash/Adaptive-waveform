@@ -244,3 +244,24 @@ def test_figures_use_the_real_script_output(script):
     pytest.importorskip("matplotlib")
     figures = script("make_figures")
     assert "allowed SINR loss" in figures.run(figures.COMMANDS["capacity"])
+
+
+def test_standard_link_check_reports_pass_and_fail(script, monkeypatch, capsys):
+    check = script("check_standard_link")
+    assert check.check_requirement(CONFIG, "dft_s_ofdm", 4)
+    assert "PASS" in capsys.readouterr().out
+    # A limit that no link can reach must be reported as a failure
+    monkeypatch.setattr(check, "REQUIRED_THROUGHPUT", 1.01)
+    assert not check.check_requirement(CONFIG, "dft_s_ofdm", 4)
+    assert "FAIL" in capsys.readouterr().out
+
+
+def test_baseline_compares_settings(script, monkeypatch, capsys):
+    baseline = script("check_baseline")
+    monkeypatch.setattr("sys.argv", ["check_baseline.py", "3", "--devices", "2", "--slots", "3",
+                                     "--settling", "1", "--settings", "0", "4",
+                                     "--no-phase-noise", "--no-tracking"])
+    baseline.main()
+    output = capsys.readouterr().out
+    assert "phase noise 0 Hz, device errors not tracked" in output
+    assert "(+0.0%" in output and "DFT-s-OFDM" in output

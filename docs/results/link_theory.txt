@@ -1,0 +1,7 @@
+$ python scripts/check_standard_link.py theory
+
+Bit error rate without coding, CP-OFDM: measured 0.0583, theory 0.0582, PASS
+Bit error rate without coding, DFT-s-OFDM: measured 0.0577, theory 0.0582, PASS
+Noise power on the grid: measured 1.9509, theory 1.9498, PASS
+Noise power measured by the receiver: measured 1.9469, theory 1.9498, PASS
+Channel estimation error: measured 0.0194, theory 0.0198, PASS

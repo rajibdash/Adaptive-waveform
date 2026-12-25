@@ -1,6 +1,7 @@
 <h1 align="center">Adaptive waveform</h1>
 
 <p align="center">
+  <a href="https://github.com/rajibdash/Adaptive-waveform/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/rajibdash/Adaptive-waveform/ci.yml?branch=main&label=CI" alt="CI: Python and C++ tests"></a>
   <a href="#11-plan"><img src="https://img.shields.io/badge/Status-phase%201%20of%205-orange" alt="Status: phase 1 of 5"></a>
   <a href="docs/04-layer-1-chain.md"><img src="https://img.shields.io/badge/5G%20NR-uplink%20PUSCH-blue" alt="5G NR: uplink PUSCH"></a>
   <a href="#2-solution"><img src="https://img.shields.io/badge/Waveform-OFDM-blue" alt="Waveform: OFDM"></a>
@@ -13,7 +14,7 @@
 
 **Purpose**: AI dynamically constructs context-aware OFDM-based waveforms over the air (OTA), depending on real-time multipath profiles and mobility indexes, going beyond fixed OFDM configurations.
 
-**Status**: research project, phase 1 of 5. The channel simulator, the channel measurement and the control agent exist. The standard 5G link is being built. No neural network has been trained yet.
+**Status**: research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent and the standard 5G link exist. No neural network has been trained yet.
 
 # Contents
 
@@ -32,6 +33,8 @@
 11. [Plan](#11-plan)
 12. [Run the code](#12-run-the-code)
 13. [Original concept](#13-original-concept)
+14. [Conclusions](#14-conclusions)
+15. [Disclaimer](#15-disclaimer)
 
 **Detail pages: read in this order, each one links to the next**
 
@@ -58,24 +61,24 @@ Look-up pages: [glossary](docs/glossary.md), [references](docs/references.md), [
 
 # 1. Problem
 
-5G uplink data (PUSCH) is sent in slots of 0.5 ms. Each slot has 14 OFDM symbols. Some of them are pilots (DM-RS): known symbols that let the base station measure the channel. Pilots carry no data. With the usual 2 pilot symbols, 14% of the slot is lost.
+5G uplink data (PUSCH) is sent in slots of 0.5 ms. Each slot has 14 OFDM symbols. Some of them are pilots (DM-RS): known symbols that let the base station measure the channel. Pilots carry no data. With 2 full pilot symbols, 14% of the slot is lost. If data is sent between the pilots, which 5G allows for a single user, it is 7%.
 
 How many pilots are needed depends on the user:
 
 * **Multipath:** reflections arrive late and make the channel different from one frequency to the next.
 * **Mobility:** movement makes the channel change *during* the slot. At 100 m/s and 3.5 GHz the Doppler shift is 1167 Hz.
 
-A calculation with this project's settings shows the effect:
+An ideal calculation with this project's settings shows the effect:
 
-* **3 m/s:** 1 pilot symbol is best. It gives 7% more data than 2 (at 10 dB SINR).
+* **3 m/s:** 1 pilot symbol is best. It gives 7% more data than 2 (at 10 dB SINR). With hardware errors this is no longer true, see section 8.
 * **30 m/s:** 2 are best.
 * **100 m/s:** 3 are best. They give 35% more data than 2 (at 20 dB SINR).
 
 ![Best number of DM-RS symbols for each speed and SINR](docs/figures/adaptation_need.svg)
 
-*Calculated upper limits for one antenna and 100 ns delay spread, from `scripts/check_adaptation_need.py`. They are not measurements.*
+*Calculated upper limits for one antenna and 100 ns delay spread, from `scripts/check_adaptation_need.py`. They leave out frequency errors and phase noise. Section 8 shows what remains in a complete link.*
 
-**So one fixed waveform is always wrong for some users.** The number of pilots is only the easiest example, and changing it needs no AI. **The goal of the project goes further:** the constellation and the way bits are spread over the slot shall be learned and adapted as well. Standard 5G keeps these fixed.
+**So no single setting is the best for every user.** The number of pilots is only the easiest example, and changing it needs no AI. **The goal of the project goes further:** the constellation and the way bits are spread over the slot shall be learned and adapted as well. Standard 5G keeps these fixed.
 
 Details: [purpose](docs/01-purpose.md), [concept and research](docs/02-concept-and-research.md)
 
@@ -208,6 +211,8 @@ All results come from this repository's simulations and calculations. None is fr
 * **Blockage:** after the SINR limit is crossed, the agent reacts within 15 ms in the slowest case.
 * **PAPR:** 7.5 dB for DFT-s-OFDM and 10.7 dB for CP-OFDM with one layer.
 * **LDPC coding chain:** block sizes agree with ten reference channels of 3GPP TS 38.104.
+* **Standard link against 3GPP:** all four tested requirements of TS 38.104 are met. The link reaches 70% of the maximum throughput with about 3 dB less signal than required. Its receiver knows the channel statistics, which a real one must estimate.
+* **Standard link on this project's channels** (15 dB SINR, 100 ns): with 2 pilot symbols it delivers 1.7 bits per resource element at 3 m/s, 1.6 at 30 m/s and 1.1 at 100 m/s. With only 1 pilot symbol it delivers 28% less at 3 m/s and 65% less at 100 m/s. **This differs from the ideal calculation in section 1,** which leaves out phase noise. The strength of the phase noise is an assumption, so this is not a final value. More settings are being simulated.
 
 The output of every check is saved in `docs/results/`. A `results/` folder for trained models does not exist yet, because nothing has been trained.
 
@@ -237,10 +242,9 @@ Details: [users and traffic](docs/15-users-and-traffic.md), [operator benefits a
 3. **One measurement is not enough.** For a single device it varies widely, so the agent needs an average over several cycles. That makes it slower to react.
 4. **PAPR and ACLR limits are not decided.** The encoder cannot be trained without them.
 5. **No GPU and no radio hardware** are available to the project yet.
-
 6. **Link adaptation (OLLA) and the agent have conflicting speeds.** OLLA needs about 70 ms to settle in an example, but the agent may switch after 20 ms.
 
-Details: [all 71 items of technical debt, by layer](docs/18-technical-debt.md), [limitations](docs/12-evidence-and-limitations.md#limitations)
+Details: [all 89 items of technical debt, by layer](docs/18-technical-debt.md), [limitations](docs/12-evidence-and-limitations.md#limitations)
 
 # 11. Plan
 
@@ -263,6 +267,9 @@ python3 -m venv .venv
 .venv/bin/python scripts/check_adaptation_need.py  # numbers of section 1
 .venv/bin/python scripts/check_sounding.py         # context of one device from SRS
 .venv/bin/python scripts/check_blockage.py         # reaction to a blockage
+.venv/bin/python scripts/check_standard_link.py theory  # link against formulas
+.venv/bin/python scripts/check_standard_link.py qpsk    # link against a 3GPP limit
+.venv/bin/python scripts/check_baseline.py 30      # what a learned waveform must beat
 .venv/bin/python scripts/make_results.py           # all checks, saved in docs/results/
 ```
 
@@ -270,7 +277,8 @@ python3 -m venv .venv
 * `src/adaptive_waveform/channel/`: simulated radio channel
 * `src/adaptive_waveform/context.py`: measurement of the context
 * `src/adaptive_waveform/agent/`: control agent
-* `src/adaptive_waveform/phy/`: OFDM, modulation and LDPC coding
+* `src/adaptive_waveform/phy/`: OFDM, pilots, coding and the standard receiver
+* `src/adaptive_waveform/link/`: complete link with repetition and link adaptation
 * `cpp/`: C++ version, so far only the timing calculations
 
 Details: [project structure](docs/14-project-structure.md)
@@ -333,6 +341,35 @@ Today, E/// follows below ways in short ...
   
 * **Comparison needed**: Legacy OFDM vs. AI-Native Adaptive Waveform.
 
+# 14. Conclusions
+
+**What is shown**
+
+* **The standard 5G uplink works in simulation.** It covers CP-OFDM and DFT-s-OFDM with pilots, receiver, coding, repetition and link adaptation. It agrees with theory and meets the four 3GPP requirements that were tested. This gives a trusted reference for every later comparison.
+* **The best pilot setting depends on the user.** Speed matters most. It also depends on hardware errors, which simple formulas leave out.
+* **The room for saving pilots is small.** The standard can already send data between the pilots of a single user. A waveform without pilots then has at most 7.7% more positions for data, not 16.7%.
+* **Measuring the mobility is difficult.** Low speed cannot be read from a single sounding signal yet.
+
+**What is not shown**
+
+* **Whether AI can build a better waveform.** No neural network has been trained, so the main question of this project is open.
+* Any gain in a real network, with real radios, many users or several antennas.
+
+**What follows from this**
+
+* Saving pilots alone is not a strong enough reason for a learned waveform. The gain has to come from better symbols and better spreading over time and frequency, above all at high speed.
+* The next step is a small neural encoder and decoder, compared with the standard link under equal conditions.
+* If it does not win, this is also a result: it shows where standard OFDM is good enough.
+
+# 15. Disclaimer
+
+* **Research only.** This project is an early study. It is not a product and must not be used in a live network.
+* **Simulated results.** All results of this project come from simulation or calculation with simplified models. Real radios and networks can behave differently.
+* **Provisional settings.** Values marked as provisional in `configs/` are assumptions and can change the results.
+* **Not a standard.** Learned waveforms, the waveform index and the signaling described here are proposals. They are not 3GPP features. Only the original 3GPP documents are binding.
+* **Statements of others.** Figures from papers and companies are quoted from their sources and were not verified here. Company and product names belong to their owners. Their mention does not mean that they support this project.
+* **Radio transmission.** Sending signals over the air needs a licence or permission under local rules.
+* **No warranty.** The software is provided as it is, under the [MIT License](LICENSE).
 
 ---
 

@@ -83,7 +83,7 @@ This section connects the goal to requirements, responsible parts, budgets, fail
 | Budget | Limit | How it is used |
 |---|---|---|
 | **Time** | 3.5 ms from the last uplink slot to the next grant with 7D1S2U | FFT and transfer, neural decoder, LDPC decoder, agent and scheduler. The split must be measured in WI-4 |
-| **Overhead** | 16.7% more data is the most that removing all pilots can give | Signaling, extra reference signals and lower code rate reduce it |
+| **Overhead** | 16.7% more data than with 2 pilot symbols, but only 7.7% more if the standard sends data between the pilots | Signaling, extra reference signals and lower code rate reduce it |
 | **SINR** | 0.9 dB loss at 0 dB SINR without pilots | Shared by the decoder loss, context errors, number rounding and hardware errors |
 | **Memory** | 612 × 14 values of 8 bytes = 69 kB for each slot and antenna | 4.4 MB for 64 antennas before beam combining |
 | **Power** | 23 dBm device power, minus the power reduction of the waveform | See [Link budget](06-link-and-capacity.md#link-budget) |
@@ -110,9 +110,9 @@ This section connects the goal to requirements, responsible parts, budgets, fail
 
 | Level | What is tested | Exists today |
 |---|---|---|
-| Unit | Each function against theory | Yes, 60 Python tests and 1 C++ test |
+| Unit | Each function against theory | Yes, 188 Python tests and 1 C++ test |
 | Loop | Channel, context and agent together | Yes, blockage test |
-| Link | Complete coded link | No, WI-3 |
+| Link | Complete coded link | Yes, `check_standard_link.py` |
 | System | Several users and cells, load, handover | No, WI-7 |
 | Radio | Real hardware with movement | No, WI-9 |
 
@@ -126,9 +126,9 @@ This section connects the goal to requirements, responsible parts, budgets, fail
 | Net throughput gain | Net throughput compared with the *best* standard OFDM setting, at the same power and bandwidth | Above 0 with statistical confidence, for each channel class | No learned waveform yet |
 | Cell edge throughput | Throughput of the weakest 5% of users | Not lower than standard OFDM | Not measured |
 | **Link quality** | | | |
-| BLER | Share of failed blocks, first transmission and after HARQ | 10% for the first transmission, the value used for CQI in 5G [38] | Not measured |
+| BLER | Share of failed blocks, first transmission and after HARQ | 10% for the first transmission, the value used for CQI in 5G [38] | See [Results](16-results.md#observations) |
 | Required SINR | SINR needed for that BLER | Lower than standard, or within the limit in [Capacity trade-off](06-link-and-capacity.md#capacity-trade-off) | Limits calculated |
-| Pilot overhead | Share of symbols used for DM-RS | Below 14.3% (2 of 14 symbols) | 14.3% in the baseline |
+| Pilot overhead | Share of symbols used for DM-RS | Below 7.1% (2 symbols shared with data) | 14.3% with 2 full symbols, 7.1% if shared with data |
 | **Radio quality** | | | |
 | PAPR | Peak power divided by average power, 99th percentile | Limit open | 10.7 dB CP-OFDM, 7.5 dB DFT-s-OFDM, one layer |
 | ACLR | Wanted power divided by leaked power | At least 30 dB for the device [40] | Not measured |

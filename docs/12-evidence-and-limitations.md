@@ -31,12 +31,13 @@ Every number in this document belongs to one of these classes:
 | Doppler and long multipath limit standard OFDM even without noise | Simulated here | Figure 3 |
 | DFT-s-OFDM has about 3 dB lower PAPR than CP-OFDM with one layer | Simulated here | Figure 4 |
 | Removing pilots pays off only with a small SINR loss | Calculated here | Figure 5 |
+| The standard link agrees with theory and meets four requirements of TS 38.104 | Simulated here | `scripts/check_standard_link.py` |
 | The agent leaves the normal waveform about 3 ms after a sudden blockage makes the link poor | Simulated here | `scripts/check_blockage.py` |
 | Learned modulation helps at high Doppler and little at low Doppler | Published | [10] |
 | Learned waveforms can remove pilots with 7% more throughput | Published | [3] |
 | **An adaptive learned waveform beats adapted standard OFDM** | **Not proven** | WI-6 |
 
-**Figure 1: the best standard setting depends on the channel.** This is the main reason for the project. A slow device needs 1 pilot symbol, a medium one 2, and a fast one 3.
+**Figure 1: the best standard setting depends on the channel.** This is the main reason for the project. In this ideal calculation, a slow device needs 1 pilot symbol, a medium one 2, and a fast one 3. It leaves out frequency errors and phase noise. The result of a complete link is in [Results](16-results.md#observations).
 
 ![Best number of DM-RS symbols for each speed and SINR](figures/adaptation_need.svg)
 
@@ -80,7 +81,7 @@ All figures are created by `scripts/make_figures.py` from the output of the chec
 | # | Limitation | Effect | Planned in |
 |---|---|---|---|
 | 7 | **No learned waveform exists** | The main idea is not proven | WI-5, WI-6 |
-| 8 | No coding, DM-RS or receiver yet | No BLER or real throughput | WI-3 |
+| 8 | The standard receiver is given the true channel statistics and the timing and frequency error of each device | The standard link looks a little better than a real one | WI-3 |
 | 9 | No neural receiver | The learned gain cannot be separated from the receiver gain | WI-4 |
 | 10 | One measurement in one slot is noisy | In the blockage test, 4 of 200 decisions left the normal waveform without need, and one return took 205 ms. Averaging several slots should help | WI-7 |
 | 11 | Doppler is underestimated with a strong direct path | TDL-D and TDL-E show 18 to 19 Hz instead of 350 Hz. The direct path only shifts the frequency, which synchronization can remove, but the effect on the waveform choice must be tested | WI-6 |

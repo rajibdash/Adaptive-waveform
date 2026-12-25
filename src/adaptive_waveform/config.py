@@ -322,6 +322,41 @@ class AgentConfig:
 
 
 @dataclass(frozen=True)
+class LinkConfig:
+    """Settings of the standard uplink data channel from ``link.yaml``."""
+
+    num_resource_blocks: int
+    num_dmrs_symbols: int
+    cdm_groups_without_data: int
+    ldpc_iterations: int
+    track_device_errors: bool
+    max_transmissions: int
+    harq_round_trip_ms: float
+    target_bler: float
+    olla_step_down_db: float
+    olla_start_db: float
+    olla_max_offset_db: float
+
+    def __post_init__(self):
+        for name, largest in (("num_resource_blocks", 273), ("num_dmrs_symbols", 4),
+                              ("cdm_groups_without_data", 2),
+                              ("ldpc_iterations", 1000), ("max_transmissions", 16)):
+            value = getattr(self, name)
+            _require(type(value) is int and 0 < value <= largest,
+                     f"{name} must be an integer from 1 to {largest}")
+        _require(type(self.track_device_errors) is bool,
+                 "track_device_errors must be true or false")
+        for name in ("harq_round_trip_ms", "olla_step_down_db", "olla_max_offset_db"):
+            value = getattr(self, name)
+            _require(_is_number(value) and value > 0, f"{name} must be a positive number")
+        _require(_is_number(self.olla_start_db)
+                 and abs(self.olla_start_db) <= self.olla_max_offset_db,
+                 "olla_start_db must be within olla_max_offset_db")
+        _require(_is_number(self.target_bler) and 0 < self.target_bler < 1,
+                 "target_bler must be between 0 and 1")
+
+
+@dataclass(frozen=True)
 class ProjectConfig:
     """All settings. Each field name is also the name of its YAML file."""
 
@@ -330,6 +365,7 @@ class ProjectConfig:
     impairments: ImpairmentsConfig
     agent: AgentConfig
     constraints: ConstraintsConfig
+    link: LinkConfig
 
 
 def load_config(directory="configs"):

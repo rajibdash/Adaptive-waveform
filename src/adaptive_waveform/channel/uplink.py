@@ -41,6 +41,11 @@ class UplinkOutput:
     frequency_offset_hz: np.ndarray  # (batch,)
     timing_error_s: np.ndarray       # (batch,)
 
+    def select(self, chosen):
+        """The output of some of the devices."""
+        return UplinkOutput(self.received[chosen], self.channels.select(chosen),
+                            self.frequency_offset_hz[chosen], self.timing_error_s[chosen])
+
 
 def transmit_uplink(rng, samples, condition, config, with_impairments=True,
                     previous=None, start_s=0.0):

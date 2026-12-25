@@ -74,7 +74,7 @@ There are three levels, from simple to ambitious. Each is a step toward the purp
 
 | Level | What happens | Agrees with "constructs"? | Work item |
 |---|---|---|---|
-| 1. **Select** | Choose between CP-OFDM and DFT-s-OFDM | No, only a baseline | WI-3, WI-14 |
+| 1. **Select** | Choose between CP-OFDM and DFT-s-OFDM | No, only a baseline | Both exist since WI-3. The choice is WI-14 |
 | 2. **Shape** | Choose one of several learned tables or networks with an index | Partly. The waveforms are learned, but their number is fixed | WI-5, WI-6 |
 | 3. **Generate** | A network creates the signal directly from the context values | Yes | WI-6, as a research variant |
 

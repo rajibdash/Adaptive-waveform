@@ -81,7 +81,14 @@ where each $\eta$ is the fraction of resources used by that overhead and $R_{gro
 
 ## Work items
 
-**Status:** WI-2 passes its completion check for antenna stage A. A first version of WI-14 exists. WI-3 has started: the LDPC coding chain and modulation exist. All other items are open. Each one is finished only when its completion check is met.
+**Status:** WI-2 passes its completion check for antenna stage A. A first version of WI-14 exists. WI-3 passes its completion check for the standard link with one antenna port, see below. All other items are open. Each one is finished only when its completion check is met.
+
+**WI-3 result.** `scripts/check_standard_link.py` compares the link with two references:
+
+* **Theory:** bit error rate without coding, noise power and channel estimation error agree within a few percent. [Output](results/link_theory.txt)
+* **3GPP TS 38.104, clause 8.2:** with two receive antennas, the link must deliver at least 70% of the maximum throughput at a given SINR. These tests have no interference. It passes for [QPSK](results/link_qpsk.txt), [16QAM](results/link_16qam.txt), [64QAM](results/link_64qam.txt) and [DFT-s-OFDM](results/link_dft_s_ofdm.txt), and reaches 70% with about 3 dB less.
+
+The margin has a reason: the receiver is given the true channel statistics. The value must not be read as better than real base stations. Still open are a comparison with another simulator and the items in [Technical debt](18-technical-debt.md).
 
 **WI-2 result.** `scripts/check_channel.py` compares the generated channels with the settings, averaged over many channels:
 

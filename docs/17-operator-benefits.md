@@ -20,7 +20,7 @@
 
 ## Possible benefits
 
-**More uplink capacity on the same spectrum.** Slow users need fewer pilots, and fast users get a more suitable signal. Choosing the best standard setting gives about 7% for slow users and up to 35% for very fast users with good SINR. Removing all pilots would give at most 16.7%.
+**More uplink capacity on the same spectrum.** Slow users need fewer pilots, and fast users get a more suitable signal. In an ideal calculation without hardware errors, choosing the best standard setting gives about 7% for slow users and up to 35% for very fast users with good SINR. Removing all pilots would give at most 16.7%, and only 7.7% compared with the best standard setting for a single user.
 
 **Better service at high speed.** Trains and motorways gain most, because the usual setting fits them least.
 
@@ -55,7 +55,9 @@ Only devices that support the feature gain. If a share $p$ of the traffic comes 
 
 $$G = \frac{1}{(1-p) + \frac{p}{1+g}} - 1$$
 
-* With $g$ = 16.7% and 10% of the traffic: **1.4%**
+Example with the upper limit $g$ = 16.7%, which is not an expected value:
+
+* With 10% of the traffic: **1.4%**
 * With 30% of the traffic: **4.5%**
 * With 60% of the traffic: **9.4%**
 

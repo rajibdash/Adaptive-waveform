@@ -26,6 +26,7 @@ Adaptive-waveform/
 │   ├── system.yaml             Carrier, bandwidth, subcarrier spacing, antennas
 │   ├── channel.yaml            Delay spread, speed, SINR and interference grid, held-out cases
 │   ├── constraints.yaml        PAPR and ACLR limits
+│   ├── link.yaml               Pilots, HARQ and link adaptation (exists)
 │   ├── agent.yaml              Safety limits and learning settings (exists)
 │   ├── impairments.yaml        Frequency, timing and phase errors, power amplifier (exists)
 │   ├── link_budget.yaml        Power, noise figure and margins (exists)
@@ -42,14 +43,13 @@ Adaptive-waveform/
 │   │   └── interference.py     Interference signal and SINR scaling
 │   ├── phy/
 │   │   ├── ofdm.py             Shared OFDM modulator and demodulator, with optional CP
-│   │   ├── cp_ofdm.py          CP-OFDM baseline
-│   │   ├── dft_s_ofdm.py       DFT-s-OFDM baseline
-│   │   ├── reference_signals.py  DM-RS and PT-RS patterns
+│   │   ├── pusch.py            Uplink data with CP-OFDM or DFT-s-OFDM (exists)
+│   │   ├── reference_signals.py  DM-RS (exists)
 │   │   ├── coding.py           CRC, segmentation, rate matching and HARQ combining (exists)
 │   │   ├── ldpc.py             LDPC encoder and decoder (exists)
 │   │   ├── modulation.py       QAM, soft bits, scrambling, MCS and block sizes (exists)
 │   │   ├── beamforming.py      Precoding, combining and PRG handling
-│   │   └── lmmse.py            Conventional receiver
+│   │   └── lmmse.py            Conventional receiver (exists)
 │   ├── models/
 │   │   ├── encoder.py          Neural encoder (transmitter), fixed or conditioned
 │   │   ├── decoder.py          Neural decoder (receiver), single or multi-user
@@ -70,8 +70,8 @@ Adaptive-waveform/
 │   │   ├── signaling.py        RRC list, MAC CE activation and DCI index
 │   │   └── l1_interface.py     Slot commands and reports between L2 and L1
 │   ├── link/
-│   │   ├── simulate.py         One simulation loop used by every scheme
-│   │   ├── adaptation.py       Joint waveform and MCS selection, outer loop
+│   │   ├── simulate.py         Complete link with HARQ (exists)
+│   │   ├── adaptation.py       MCS selection and outer loop (exists)
 │   │   └── fallback.py         Switch to conventional OFDM
 │   ├── metrics.py              BLER, PAPR, EVM, ACLR, latency and net throughput
 │   └── ota/                    Software-defined radio interface, capture and synchronization
@@ -85,6 +85,8 @@ Adaptive-waveform/
 │   ├── make_channel_dataset.py  Writes the channel sets to data/ (exists)
 │   ├── check_channel.py        Completion check of WI-2 (exists)
 │   ├── make_results.py         Runs all checks and saves their output (exists)
+│   ├── check_standard_link.py  Standard link against theory and 3GPP (exists)
+│   ├── check_baseline.py       Throughput that a learned waveform must beat (exists)
 │   ├── traffic_gain.py         Effect of fewer pilots on packets (exists)
 │   ├── check_sounding.py       Context of one device from SRS (exists)
 │   ├── check_poor_channel.py   Limits and context errors in poor channels (exists)
@@ -105,6 +107,7 @@ Adaptive-waveform/
 │   ├── diagrams/               Images of the diagrams, with their Mermaid source (exists)
 │   ├── figures/                Result figures (exists)
 │   └── literature_review.md    Output of WI-1
+├── .github/workflows/ci.yml    Runs all tests on GitHub
 ├── data/                       Channel datasets and captures, not in git
 └── results/                    Checkpoints and raw results, not in git
 ```

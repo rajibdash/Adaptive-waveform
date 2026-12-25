@@ -24,7 +24,7 @@ Three questions decide whether an adaptive waveform is used:
 2. **Is the packet large?** Small packets gain nothing, see [below](#different-kinds-of-traffic).
 3. **Does the channel of this user differ from what the usual setting is made for?** Very slow and very fast users gain most.
 
-The present agent knows the channel and an "urgent" mark for each block. It does not know the packet size or the service yet. This is L2-06 in the [technical debt](18-technical-debt.md).
+The present agent knows the channel and an "urgent" mark for each block. It does not know the packet size or the service yet. This is L2-07 in the [technical debt](18-technical-debt.md).
 
 ## Low-latency users
 
@@ -52,7 +52,7 @@ The present agent knows the channel and an "urgent" mark for each block. It does
 
 **FWA is one of the best cases to start with:**
 
-* **The channel hardly changes.** One pilot symbol is enough. The ideal calculation for a static user gives 7 to 8% more data than with 2.
+* **The channel hardly changes.** The ideal calculation for a static user gives 7 to 8% more data with one pilot symbol than with 2. This calculation has no phase noise. With the assumed phase noise, one pilot symbol is worse, see [Results](16-results.md#observations).
 * **Averaging is easy.** The context can be measured over seconds, which avoids most problems of measuring a single slot.
 * **Low signaling.** The waveform changes rarely, so a MAC CE or RRC setting is enough, and no bits are needed in each grant.
 * **OLLA settles** and stays settled, because the waveform is rarely switched.
@@ -64,9 +64,9 @@ The present agent knows the channel and an "urgent" mark for each block. It does
 
 * **The downlink matters most.** Homes mainly download. The uplink phase of this project helps only a small part of the traffic. FWA is therefore the natural first case for the *downlink* phase, with the neural decoder in the receiver.
 * **SINR is often high.** Then 256QAM is used and hardware errors set the limit. The simulator reaches only about 22 dB with its hardware errors, and 256QAM is not included yet.
-* **The channel is not completely static.** Moving trees and cars change it. The direct path is usually strong, and this is the case in which the Doppler estimate is wrong today (L1-13).
+* **The channel is not completely static.** Moving trees and cars change it. The direct path is usually strong, and this is the case in which the Doppler estimate is wrong today (L1-18).
 * **Busy hours.** Many homes use the network in the evening. Capacity is most valuable then, but the decoder needs capacity at the same time.
-* **Most of the FWA gain needs no AI.** One pilot instead of 2 is a standard setting. AI must bring more than that.
+* **Most of the FWA gain needs no AI.** The number of pilots is a standard setting. AI must bring more than that.
 
 ## Other users
 

@@ -29,6 +29,11 @@ RUNS = {
     "link_budget": ["link_budget.py"],
     "capacity_tradeoff": ["capacity_tradeoff.py"],
     "traffic_gain": ["traffic_gain.py"],
+    "link_theory": ["check_standard_link.py", "theory"],
+    "link_qpsk": ["check_standard_link.py", "qpsk"],
+    "link_16qam": ["check_standard_link.py", "16qam"],
+    "link_64qam": ["check_standard_link.py", "64qam"],
+    "link_dft_s_ofdm": ["check_standard_link.py", "dft_s_ofdm"],
 }
 
 

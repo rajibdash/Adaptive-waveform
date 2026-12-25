@@ -84,7 +84,7 @@ $$\Delta \leftarrow \Delta + \delta \, \frac{\text{BLER}_{target}}{1-\text{BLER}
 * Four failures in a row still lead to the fallback at once. Safety does not wait for OLLA.
 * Move an old offset slowly back to its start value.
 
-**Status.** OLLA is not implemented. It is part of WI-3 for one waveform, and of WI-7 for several. The conflict is listed as L2-01 in the [technical debt](18-technical-debt.md).
+**Status.** OLLA works for one waveform, in `link/adaptation.py`. The agent does not use it yet, and one offset for each waveform is part of WI-7. The conflict is listed as L2-01 in the [technical debt](18-technical-debt.md).
 
 ## Link budget
 

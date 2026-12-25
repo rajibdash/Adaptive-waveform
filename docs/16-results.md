@@ -22,11 +22,11 @@
 
 ## Observations
 
-**1. The best standard setting depends on speed.** One pilot symbol is best at 0 and 3 m/s, 2 at 30 and 60 m/s, and 2 or 3 at 100 m/s depending on SINR. At 100 m/s and 20 dB, 3 give 35% more than 2. *Meaning:* adaptation has value even without AI. [Output](results/adaptation_need.txt)
+**1. The best standard setting depends on speed.** In an ideal calculation, one pilot symbol is best at 0 and 3 m/s, 2 at 30 and 60 m/s, and 2 or 3 at 100 m/s depending on SINR. At 100 m/s and 20 dB, 3 give 35% more than 2. *Meaning:* adaptation has value even without AI. [Output](results/adaptation_need.txt)
 
 **2. Delay spread has little influence on the number of pilots.** Within 30 to 300 ns the best choice hardly changes. *Meaning:* for pilots, Doppler and SINR matter most. Delay spread may matter more for spreading and for the CP. [Output](results/adaptation_need.txt)
 
-**3. Removing pilots allows only a small SINR loss.** All pilots together are worth at most 16.7%. At 0 dB SINR this advantage is gone after a loss of 0.9 dB, and at 20 dB after 2.9 dB. *Meaning:* a learned waveform must be almost as robust as the standard. [Output](results/capacity_tradeoff.txt)
+**3. Removing pilots allows only a small SINR loss.** All pilots together are worth at most 16.7%, compared with 2 full pilot symbols. At 0 dB SINR this advantage is gone after a loss of 0.9 dB, and at 20 dB after 2.9 dB. *Meaning:* a learned waveform must be almost as robust as the standard. [Output](results/capacity_tradeoff.txt)
 
 **4. DFT-s-OFDM keeps an important advantage.** Its PAPR is about 3 dB lower with one layer, but the advantage shrinks with several layers. *Meaning:* a learned waveform for the cell edge must also have a low PAPR. [Output](results/papr.txt)
 
@@ -35,6 +35,16 @@
 **6. The safety loop works, but not fast enough.** After a blockage makes the link poor, the slowest device leaves the normal waveform after 15 ms. The proposed target is 10 ms. [Output](results/blockage.txt)
 
 **7. Standard CP-OFDM has a ceiling at high speed and with long echoes,** even without noise. *Meaning:* more transmit power does not help there, but another waveform might. [Output](results/poor_channel.txt)
+
+**8. The standard link works and meets 3GPP limits.** It reaches 70% of the maximum throughput with about 3 dB less than required. *Meaning:* there is now a trusted reference. [Theory](results/link_theory.txt), [QPSK](results/link_qpsk.txt), [16QAM](results/link_16qam.txt), [64QAM](results/link_64qam.txt), [DFT-s-OFDM](results/link_dft_s_ofdm.txt)
+
+**9. Hardware errors decide how many pilots are needed.** Observation 1 comes from an ideal calculation. In the complete link at 15 dB SINR and 100 ns, one pilot symbol shared with data delivers less than two full ones:
+
+* 3 m/s: 28% less (95% interval: 23 to 34%)
+* 30 m/s: 54% less (50 to 58%)
+* 100 m/s: 65% less (59 to 71%)
+
+These are 12 simulated devices with 50 slots each, from `scripts/check_baseline.py`. The assumed phase noise is a main cause at low speed. *Meaning:* the ideal advantage of one pilot symbol for slow users does not hold with the present hardware settings.
 
 ## Outcome so far
 
@@ -45,7 +55,7 @@
 
 ## Which results are still missing
 
-* BLER and throughput of the standard link (WI-3)
+* Standard link with 3 pilot symbols, other SINR values and other delay spreads (WI-3)
 * Gain and soft-bit quality of a neural decoder (WI-4)
 * Gain of a learned waveform, fixed and adaptive (WI-5, WI-6)
 * Gain for a complete cell with many users and real traffic (WI-7)

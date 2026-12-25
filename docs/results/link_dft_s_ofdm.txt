@@ -1,0 +1,7 @@
+$ python scripts/check_standard_link.py dft_s_ofdm
+
+dft_s_ofdm:   -6.5 dB, throughput  59.0%, first transmission BLER  62.0%
+dft_s_ofdm:   -5.5 dB, throughput  67.8%, first transmission BLER  45.0%
+dft_s_ofdm:   -4.5 dB, throughput  76.3%, first transmission BLER  31.0%
+dft_s_ofdm:   -2.5 dB, throughput  92.6%, first transmission BLER   8.0%
+Required: 70% at -2.5 dB: PASS

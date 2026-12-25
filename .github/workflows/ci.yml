@@ -1,0 +1,55 @@
+# Author: Rajib Dash
+# Runs all Python and C++ tests for every push to main and every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:  # Allows a start by hand
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push replaces a run that is still going on
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }}, ${{ matrix.part.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+        # The slow tests are split, so that the parts run at the same time.
+        # "other" runs everything else, so a new test file is never forgotten.
+        part:
+          - {name: channel, tests: tests/test_channel.py}
+          - {name: link, tests: tests/test_link.py}
+          - {name: scripts, tests: tests/test_scripts.py}
+          - name: other
+            tests: >-
+              tests --ignore=tests/test_channel.py --ignore=tests/test_link.py
+              --ignore=tests/test_scripts.py
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest -q ${{ matrix.part.tests }}
+
+  cpp:
+    name: C++
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S cpp -B build
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure --no-tests=error

@@ -12,6 +12,7 @@
 * [Numerology and timing](#numerology-and-timing)
 * [Frame structure](#frame-structure)
 * [Reference signals](#reference-signals)
+* [DM-RS ports and data between the pilots](#dm-rs-ports-and-data-between-the-pilots)
 * [Channel coding, soft bits and HARQ](#channel-coding-soft-bits-and-harq)
 * [Processing time](#processing-time)
 * [Control channels, multiplexing and fallback](#control-channels-multiplexing-and-fallback)
@@ -85,7 +86,7 @@ For normal CP, 3GPP defines 14 OFDM symbols per slot, and the slot shortens as t
 **What the code does today**
 
 * It simulates separate uplink slots. There is no downlink, guard period or TDD pattern yet. The pattern is needed for WI-7.
-* All 14 symbols carry known QPSK symbols for the channel checks. The DM-RS layout above is needed for WI-3.
+* The standard link in `link/simulate.py` uses this DM-RS layout. The channel checks fill all 14 symbols with known QPSK symbols.
 * The CP has 72 samples (2.34 µs). The first symbol of each slot has 88 samples (2.86 µs), as in the standard at 30 kHz [36], so a slot lasts exactly 0.5 ms.
 
 > **Project rule.** The waveform changes only between uplink slots. The frame, slot and symbol timing always stay standard, so legacy devices can share the carrier.
@@ -99,6 +100,37 @@ For normal CP, 3GPP defines 14 OFDM symbols per slot, and the slot shortens as t
 If DM-RS is removed, its side uses need another solution: timing and frequency tracking, interference estimation, and separating users or layers.
 
 > **Project rule.** CSI-RS and SRS are kept. DM-RS is reduced step by step: standard, sparse, superimposed, then none. Each step is reported separately.
+
+## DM-RS ports and data between the pilots
+
+**Short answer.** Yes, this feature influences both. The DM-RS port tells users and layers apart, and the positions between the pilots may carry data. A learned waveform that uses these positions takes them away from another user.
+
+**How the standard works** (configuration type 1, one pilot symbol)
+
+* A port places its pilots on every second subcarrier. The even subcarriers form **CDM group 0** with ports 0 and 1. The odd ones form **group 1** with ports 2 and 3. Two ports in one group use the same subcarriers and are separated by a sign pattern [36].
+* The grant says how many groups are **without data** [37]:
+  * **2 groups:** the odd subcarriers stay empty for this user. Another user can place its pilots there. Always used with DFT-s-OFDM.
+  * **1 group:** the odd subcarriers carry data of this user. Only with CP-OFDM, and only if nobody else has pilots there.
+* With 2 groups, the pilots are sent with twice the power. With 1 group, with the same power as the data [38].
+
+**What this means for the possible gain.** One resource block has 168 positions in a slot. The number of data positions is:
+
+* 2 pilot symbols, odd subcarriers empty: **144**
+* 2 pilot symbols, shared with data: **156**
+* 1 pilot symbol, shared with data: **162**
+* No pilots: **168**
+
+Without any pilots there are 16.7% more data positions than in the first case, but only **7.7%** more than in the second, which the standard already offers to a single user. The gain must be measured against the best of these cases. In addition, the block size formula counts at most 156 positions. See [the limit](15-users-and-traffic.md#limit-in-the-3gpp-block-size-formula).
+
+**What an adaptive waveform influences**
+
+* **Pairing of users.** A waveform with learned values on all positions disturbs the pilots of a user on port 2 or 3. *Rule:* such a waveform is allowed only for a user who is alone on its resource blocks.
+* **Separation of ports.** Two ports in one group are separated only if the channel is nearly equal on neighbouring pilots. Fewer or learned pilots weaken this. *Rule:* paired users keep standard pilots until WI-13 shows something better.
+* **Interference measurement.** Empty subcarriers show the interference directly. If they carry data, it must be measured in another way.
+* **Power.** The standard fixes the power ratio of pilots and data. A learned waveform needs its own rule, and the total power must stay equal in a comparison.
+* **Signaling.** The antenna port field of the grant already carries port and group. For one layer with type 1 pilots, 2 of its 8 values are reserved [37]. *Idea, not a 3GPP function:* the waveform index could be linked to this field.
+
+**In the code.** `phy/pusch.py` supports port 0 with 1 to 4 pilot symbols, with and without data between the pilots. Other ports are missing. See [Technical debt](18-technical-debt.md#layer-1-physical-layer).
 
 ## Channel coding, soft bits and HARQ
 

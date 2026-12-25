@@ -7,7 +7,7 @@ realization stores only the sinusoid parameters, so it is small and can be evalu
 at any time. One transmit and one receive antenna.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -52,10 +52,31 @@ PROFILES = {
         (5.4524, -20.2, 0), (12.0034, -29.8, 0), (20.6519, -29.2, 0),
     ]),
 }
+# TS 38.104 Tables G.2.1.1-2 to G.2.1.1-4: the shortened profiles used to test base
+# stations. The delays are divided by the delay spread of the name, so use 30, 100 or 300 ns.
+TEST_PROFILES = {
+    "TDLA30": np.array([
+        (0, -15.5, 0), (10, 0.0, 0), (15, -5.1, 0), (20, -5.1, 0), (25, -9.6, 0),
+        (50, -8.2, 0), (65, -13.1, 0), (75, -11.5, 0), (105, -11.0, 0), (135, -16.2, 0),
+        (150, -16.6, 0), (290, -26.2, 0)]) / (30, 1, 1),
+    "TDLB100": np.array([
+        (0, 0.0, 0), (10, -2.2, 0), (20, -0.6, 0), (30, -0.6, 0), (35, -0.3, 0),
+        (45, -1.2, 0), (55, -5.9, 0), (120, -2.2, 0), (170, -0.8, 0), (245, -6.3, 0),
+        (330, -7.5, 0), (480, -7.1, 0)]) / (100, 1, 1),
+    "TDLC300": np.array([
+        (0, -6.9, 0), (65, 0.0, 0), (70, -7.7, 0), (190, -2.5, 0), (195, -2.4, 0),
+        (200, -9.9, 0), (240, -8.0, 0), (325, -6.6, 0), (520, -7.1, 0), (1045, -13.0, 0),
+        (1510, -14.2, 0), (2595, -16.0, 0)]) / (300, 1, 1),
+}
 LOS_DOPPLER_SHARE = 0.7  # Doppler of the direct path relative to the maximum, clause 7.7.2
 # Enough sinusoids for each path to behave like Rayleigh fading
 NUM_SINUSOIDS = 32
-GAIN_STEP_SAMPLES = 64  # Gains are interpolated between these points
+GAIN_STEP_SAMPLES = 256  # Gains are interpolated between these points, 8 us apart at 20 MHz
+
+
+def profile_table(name):
+    """Delay, power in dB and direct path mark of each path of a profile."""
+    return PROFILES[name] if name in PROFILES else TEST_PROFILES[name]
 
 
 def _fast_fft_size(minimum):
@@ -81,6 +102,11 @@ class ChannelRealizations:
     direct: np.ndarray        # (paths,), True for a direct path without fading
     frequencies_hz: np.ndarray  # (batch, paths, sinusoids)
     phases: np.ndarray        # (batch, paths, sinusoids)
+
+    def select(self, chosen):
+        """The channels of some of the devices."""
+        return replace(self, frequencies_hz=self.frequencies_hz[chosen],
+                       phases=self.phases[chosen])
 
     def path_gains(self, times_s):
         """Complex gain of each path, shape (batch, paths, times)."""
@@ -117,25 +143,25 @@ class ChannelRealizations:
 
         # Fading is slow compared with one sample, so the gains are calculated on a coarse
         # time grid and interpolated in between. This is much faster.
-        coarse = np.arange(0, count + GAIN_STEP_SAMPLES, GAIN_STEP_SAMPLES)
-        gains = self.path_gains(start_s + coarse / sample_rate_hz)
-        position = np.arange(count) / GAIN_STEP_SAMPLES
-        index = position.astype(int)
-        weight = position - index
+        blocks = -(-count // GAIN_STEP_SAMPLES)
+        coarse = np.arange(blocks + 1) * GAIN_STEP_SAMPLES
+        gains = self.path_gains(start_s + coarse / sample_rate_hz)[..., None]
+        weight = np.arange(GAIN_STEP_SAMPLES) / GAIN_STEP_SAMPLES
 
-        output = np.zeros(samples.shape, complex)
+        # The FFT size is a multiple of the block length, so complete blocks always exist
+        output = np.zeros((len(samples), blocks, GAIN_STEP_SAMPLES), complex)
         # Sum of all paths, each with its own delay and changing gain
         for path in range(len(self.delays_s)):
             rotation = np.exp(-2j * np.pi * self.delays_s[path] * frequencies)
-            delayed = np.fft.ifft(spectrum * rotation)[:, :count]
-            gain = gains[:, path]
-            output += delayed * ((1 - weight) * gain[:, index] + weight * gain[:, index + 1])
-        return output
+            delayed = np.fft.ifft(spectrum * rotation)[:, :blocks * GAIN_STEP_SAMPLES]
+            start, end = gains[:, path, :-1], gains[:, path, 1:]
+            output += delayed.reshape(output.shape) * (start + (end - start) * weight)
+        return output.reshape(len(samples), -1)[:, :count]
 
 
 def draw_channels(rng, batch, delay_spread_s, max_doppler_hz, profile="TDL-C"):
     """Draw random channels with the given RMS delay spread and maximum Doppler."""
-    table = PROFILES[profile]
+    table = profile_table(profile)
     powers = 10 ** (table[:, 1] / 10)
     shape = (batch, len(table), NUM_SINUSOIDS)
     # Evenly spread arrival angles with a random rotation give a Jakes spectrum

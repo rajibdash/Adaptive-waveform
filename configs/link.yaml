@@ -1,0 +1,22 @@
+# Author: Rajib Dash
+# Settings of the standard uplink data channel (PUSCH). Provisional unless a source is given.
+num_resource_blocks: 50             # Both waveforms use the same. 51 is not allowed for DFT-s-OFDM
+num_dmrs_symbols: 2                 # Pilot symbols in a slot, 1 to 4
+# Pilots use every second subcarrier. 1: data fills the others, only for one user with
+# CP-OFDM. 2: they stay empty, needed for DFT-s-OFDM and used for further users.
+# TS 38.212 Tables 7.3.1.1.2-6 and 7.3.1.1.2-8
+cdm_groups_without_data: 2
+ldpc_iterations: 20
+# true: the receiver knows the timing and frequency error of a device, as if it had
+# averaged them over many slots. false: it knows only their largest values.
+track_device_errors: true
+
+# HARQ, the repetition of failed blocks
+max_transmissions: 4                # As in the tests of TS 38.104 Table 8.2.1.1-1
+harq_round_trip_ms: 5.0             # One TDD period between two copies of a block
+
+# Outer loop link adaptation (OLLA)
+target_bler: 0.1                    # Share of first transmissions that may fail
+olla_step_down_db: 0.5              # Lowers the SINR estimate by this after a failure
+olla_start_db: -3.0                 # First offset, before any result is known
+olla_max_offset_db: 15.0            # Largest correction in both directions
