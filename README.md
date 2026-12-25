@@ -236,6 +236,8 @@ Details: [results and observations](docs/16-results.md), [evidence](docs/12-evid
 * **Low-latency users:** no direct gain. They always use standard OFDM, but large uploads leave more room for them.
 * **Large uploads** gain. **Small packets** such as voice do not, because a packet cannot use less than whole resource blocks.
 
+**Slices and service classes** decide *whether* a service may use the adaptive waveform. The radio channel decides *which* one. Urgent data always stays on standard OFDM. This is a [design proposal](docs/15-users-and-traffic.md#slices-and-service-classes), not yet in the code.
+
 **What an operator could get:** more uplink capacity on the same spectrum, better service at high speed, and possibly more range. **What it costs:** computing power and energy in the base station, new devices, and testing of model pairs.
 
 **One limit was found:** the 3GPP block size formula counts at most 156 data positions in a resource block. Without a new formula, a waveform with no pilots carries no more data than one with a single pilot symbol.
@@ -251,7 +253,7 @@ Details: [users and traffic](docs/15-users-and-traffic.md), [operator benefits a
 5. **No GPU and no radio hardware** are available yet. The networks are therefore small and trained with few resource blocks.
 6. **Link adaptation (OLLA) and the agent have conflicting speeds.** OLLA needs about 70 ms to settle in an example, but the agent may switch after 20 ms.
 
-Details: [all 89 items of technical debt, by layer](docs/18-technical-debt.md), [limitations](docs/12-evidence-and-limitations.md#limitations)
+Details: [all 90 items of technical debt, by layer](docs/18-technical-debt.md), [limitations](docs/12-evidence-and-limitations.md#limitations)
 
 # 11. Plan
 

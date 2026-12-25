@@ -4,12 +4,12 @@
 
 **Author**: Rajib Dash · Step 18 of 18 · [Glossary](glossary.md) · Numbers such as [5]: [references](references.md)
 
-**In short:** Everything known to be missing, simplified or unverified, layer by layer, with its priority and the way to close it. 89 items: 3 blockers, 23 high, 54 medium and 9 low. The list was compared with the uplink chapters of the 3GPP specifications.
+**In short:** Everything known to be missing, simplified or unverified, layer by layer, with its priority and the way to close it. 90 items: 3 blockers, 23 high, 55 medium and 9 low. The list was compared with the uplink chapters of the 3GPP specifications.
 
 **On this page**
 
 * [Layer 1: physical layer](#layer-1-physical-layer): 31 items, 1 blocker
-* [Layer 2: MAC, RLC and PDCP](#layer-2-mac-rlc-and-pdcp): 21 items
+* [Layer 2: MAC, RLC and PDCP](#layer-2-mac-rlc-and-pdcp): 22 items
 * [Layer 3: RRC and mobility](#layer-3-rrc-and-mobility): 8 items
 * [Interfaces between network parts](#interfaces-between-network-parts): 6 items
 * [AI/ML and model operation](#aiml-and-model-operation): 10 items, 1 blocker
@@ -93,6 +93,7 @@
 
 ### Control agent
 
+* **L2-22 · Medium.** No rule in the code says which network slice or service class may use a learned waveform, how much it may lose by trying, or how decoder capacity is shared. The design is in [Slices and service classes](15-users-and-traffic.md#slices-and-service-classes). *Close by:* WI-7.
 * **L2-15 · High.** The agent has learned only from invented rewards. *Close by:* WI-14.
 * **L2-16 · Medium.** Trying waveforms costs real throughput. This cost is not limited. *Close by:* WI-14.
 * **L2-17 · Medium.** Learned knowledge is lost at a restart or handover. *Close by:* WI-7, WI-12.

@@ -48,7 +48,9 @@
 * **RLC, PDCP:** L2 layers above the MAC
 * **RMS delay spread:** Typical width of the multipath profile
 * **RRC, MAC CE, DCI:** Signaling at L3, L2 and L1, from slow to fast
+* **Service class (5QI):** Number that sets the allowed delay and error rate of a data flow
 * **SINR, INR:** Signal divided by interference plus noise. Interference divided by noise
+* **Slice:** A logical network for one kind of service, such as broadband or factory control
 * **SSB:** Synchronization signals and broadcast channel together
 * **TDD, 7D1S2U:** Uplink and downlink take turns, here 7 downlink, 1 special and 2 uplink slots
 * **TDL, CDL:** 3GPP channel models without angles, and with angles

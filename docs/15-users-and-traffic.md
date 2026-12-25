@@ -13,6 +13,7 @@
 * [Fixed wireless access (FWA)](#fixed-wireless-access-fwa)
 * [Other users](#other-users)
 * [Different kinds of traffic](#different-kinds-of-traffic)
+* [Slices and service classes](#slices-and-service-classes)
 * [Limit in the 3GPP block size formula](#limit-in-the-3gpp-block-size-formula)
 * [What the scheduler has to do](#what-the-scheduler-has-to-do)
 
@@ -96,6 +97,52 @@ For typical services this means:
 
 If one block contains data of several services, the strictest one decides.
 
+## Slices and service classes
+
+**In short:** the *service* decides whether an adaptive waveform may be used. The *radio channel* decides which one fits. This section is a design proposal. The code knows only the "urgent" mark so far.
+
+**What 5G offers today**
+
+* A **network slice** is a logical network for one kind of service. Six types are standardized, for example eMBB for broadband, URLLC for very reliable and fast links, and MIoT for sensors [63].
+* A **service class (5QI)** sets the delay and error rate of each data flow [63]. Class 9 (file transfer, buffered video) allows 300 ms. Class 80 (augmented reality) and class 82 (factory automation) allow 10 ms.
+* One device can use up to eight slices [63]. Uploads and urgent data can therefore come from the *same* device.
+
+The slice alone is not precise enough, because it can contain several service classes. **The rule must therefore use both.**
+
+**Proposed rule**
+
+| Service | Waveform | What is optimized |
+|---|---|---|
+| File upload, backup (eMBB) | Adaptive | Highest average data rate |
+| Live video upload (eMBB) | Adaptive, if the block error rate is stable | Steady data rate |
+| Fixed wireless access | Adaptive, changed rarely | Data rate, few switches |
+| Augmented reality | Camera video: adaptive only if the delay budget allows it. Position data: standard OFDM | Delay first, then data rate |
+| Factory automation (URLLC) | Standard OFDM | Reliability and delay |
+| Sensors (MIoT) | Standard OFDM | Battery life |
+| Voice, emergency calls, signaling | Standard OFDM | Reliability |
+
+**The device fills the block, not the base station.** The base station chooses the waveform in the grant. Only afterwards does the device decide which data it puts into the block, by priority [52]. Urgent data could therefore end up in a learned waveform by mistake.
+
+5G already has a remedy. Each logical channel can be limited to certain grants [52]:
+
+* **By duration:** urgent channels may only use short transmissions. The adaptive waveform fills a complete slot, so they stay out of it.
+* **By priority:** urgent channels may only use grants with a high priority index. Adaptive waveforms are sent with a low one.
+
+Neither needs a change to the standard. The scheduler must then offer suitable grants for urgent data as well, or it would have to wait.
+
+**Rules for the design**
+
+1. **Safety comes first.** A slice can forbid the adaptive waveform, but it can never switch off a safety rule of the agent.
+2. **Standard OFDM is the default.** A slice without a setting does not use the learned waveform.
+3. **Slices are judged separately.** The agent keeps the results of each service group apart, because the best waveform for a backup is not the best one for live video.
+4. **Learning has a limit.** Trying a new waveform costs some data. Each slice sets how much, and for guaranteed data rates it is zero.
+5. **The decoder is shared fairly.** Each slice gets a reserved part of the computing capacity. If it is used up, standard OFDM is used and nobody waits.
+6. **The promise does not depend on AI.** The guaranteed rate of a slice is planned with standard OFDM. A gain of the learned waveform is extra capacity.
+
+**What the operator could gain.** Resource blocks saved on large uploads can be given to slices with guarantees. Whether a learned waveform saves any is not proven yet.
+
+**What is missing.** The agent needs the slice, service class, packet size and delay budget, and the simulator needs a scheduler with several services. This belongs to WI-7, see L2-07 and L2-22 in the [technical debt](18-technical-debt.md).
+
 ## Limit in the 3GPP block size formula
 
 **This was found while calculating the values above.** 3GPP counts at most 156 data positions in one resource block [38]. A slot has 168 positions. With 2 pilot symbols 144 are left for data, with 1 pilot 156, and with none 168.
@@ -107,7 +154,7 @@ The 16.7% named for a waveform without pilots is therefore a physical limit. Und
 
 ## What the scheduler has to do
 
-* Mark each block with its service class (5QI), size and deadline.
+* Mark each block with its slice, service class (5QI), size and deadline.
 * Offer adaptive waveforms only for large, non-urgent blocks.
 * Give the decoder capacity first to users with the highest *gain for each operation*, and not simply to those with the best channel.
 * Never delay urgent data because a neural decoder is busy.

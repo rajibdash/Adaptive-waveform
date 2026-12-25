@@ -88,3 +88,4 @@
 60. M. Hoffmann et al., "Open RAN xApps Design and Evaluation: Lessons Learnt and Identified Challenges," 2023, read as a search excerpt. [arXiv:2311.04380](https://arxiv.org/abs/2311.04380)
 61. 3GPP TS 38.423, "NG-RAN; Xn Application Protocol (XnAP)," V18.2.0. [etsi.org](https://www.etsi.org/deliver/etsi_ts/138400_138499/138423/18.02.00_60/ts_138423v180200p.pdf)
 62. 3GPP TR 38.843, "Study on Artificial Intelligence (AI)/Machine Learning (ML) for NR air interface," Release 18. Known here from its 3GPP summary page, not read in full. [3gpp.org](https://www.3gpp.org/technologies/ai-ml-nr)
+63. 3GPP TS 23.501, "System architecture for the 5G System (5GS)," V18.5.0. Read: clauses 5.7.4 and 5.15.2. [etsi.org](https://www.etsi.org/deliver/etsi_ts/123500_123599/123501/18.05.00_60/ts_123501v180500p.pdf)
