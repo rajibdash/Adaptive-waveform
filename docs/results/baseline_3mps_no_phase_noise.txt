@@ -1,8 +1,8 @@
 $ python scripts/check_baseline.py 3 --no-phase-noise
 
 3 m/s, 100 ns, 15 dB SINR, phase noise 0 Hz, device errors tracked, 12 devices, 50 counted slots each. +- is a 95% interval.
-CP-OFDM, 2 pilot symbols: 2.07 +- 0.08 bits per resource element (+0.0% +- 0.0%), first BLER 17%, offset -6.8 dB
-CP-OFDM, 1 pilot symbol shared with data: 2.17 +- 0.09 bits per resource element (+4.7% +- 3.4%), first BLER 15%, offset -6.1 dB
-CP-OFDM, 2 pilot symbols shared with data: 2.20 +- 0.12 bits per resource element (+6.0% +- 4.8%), first BLER 15%, offset -6.1 dB
-
-Stopped after 3 of 5 settings.
+CP-OFDM, 2 pilot symbols: 2.08 +- 0.09 bits per resource element (+0.0% +- 0.0%), first BLER 16%, offset -6.4 dB
+CP-OFDM, 1 pilot symbol shared with data: 2.23 +- 0.09 bits per resource element (+7.5% +- 3.2%), first BLER 16%, offset -5.8 dB
+CP-OFDM, 2 pilot symbols shared with data: 2.23 +- 0.16 bits per resource element (+7.3% +- 7.3%), first BLER 17%, offset -6.3 dB
+CP-OFDM, 3 pilot symbols shared with data: 2.18 +- 0.09 bits per resource element (+5.3% +- 5.3%), first BLER 15%, offset -5.9 dB
+DFT-s-OFDM, 2 pilot symbols: 1.69 +- 0.08 bits per resource element (-18.3% +- 4.7%), first BLER 16%, offset -6.2 dB

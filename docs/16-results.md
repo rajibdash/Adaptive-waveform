@@ -22,7 +22,7 @@
 
 ## Observations
 
-> **Decoder changed on 2026-12-25.** The LDPC decoder now uses the exact check rule instead of the min-sum shortcut, which was too weak for very uncertain bits. The standard link needs 0.3 to 0.7 dB less signal with it. Observation 8 is measured with the new decoder. **Observations 9, 10 and 16 still come from the old one** and are being measured again.
+> **Decoder changed on 2026-12-25.** The LDPC decoder now uses the exact check rule instead of the min-sum shortcut, which was too weak for very uncertain bits. The standard link needs 0.3 to 0.7 dB less signal with it. All results on this page are measured with the new decoder, except where the old one is named.
 
 **1. The best standard setting depends on speed.** In an ideal calculation, one pilot symbol is best at 0 and 3 m/s, 2 at 30 and 60 m/s, and 2 or 3 at 100 m/s depending on SINR. At 100 m/s and 20 dB, 3 give 35% more than 2. *Meaning:* adaptation has value even without AI. [Output](results/adaptation_need.txt)
 
@@ -42,15 +42,15 @@
 
 **9. Hardware errors decide how many pilots are needed.** Observation 1 comes from an ideal calculation. In the complete link at 15 dB SINR and 100 ns, one pilot symbol shared with data delivers less than two full ones:
 
-* 3 m/s: 28% less (95% interval: 23 to 34%)
-* 30 m/s: 54% less (50 to 58%)
-* 100 m/s: 65% less (59 to 71%)
+* 3 m/s: 27% less (95% interval: 22 to 31%)
+* 30 m/s: 54% less (50 to 57%)
+* 100 m/s: 67% less (64 to 71%)
 
-These are 12 simulated devices with 50 slots each, from `scripts/check_baseline.py`. The assumed phase noise is a main cause at low speed. Without phase noise, one shared pilot symbol gives 5% more at 3 m/s (1 to 8%). *Meaning:* the ideal advantage of one pilot symbol for slow users does not hold with the present hardware settings.
+These are 12 simulated devices with 50 slots each, from `scripts/check_baseline.py`. The assumed phase noise is a main cause at low speed. Without phase noise, one shared pilot symbol gives 8% more at 3 m/s (4 to 11%). *Meaning:* the ideal advantage of one pilot symbol for slow users does not hold with the present hardware settings.
 
-**10. Fast users need more pilots, also in the complete link.** At 100 m/s, 3 pilot symbols shared with data deliver 50% more than 2 full ones (44 to 55%), and 36% more without phase noise. *Meaning:* adapting the standard setting already helps fast users a lot. A learned waveform must beat this, and not the usual setting.
+**10. Fast users need more pilots, also in the complete link.** At 100 m/s, 3 pilot symbols shared with data deliver 44% more than 2 full ones (40 to 49%), and 42% more without phase noise. DFT-s-OFDM with 2 full pilot symbols delivers 12 to 17% less than CP-OFDM at the same power. Its lower PAPR allows more power, which is not used here. *Meaning:* adapting the standard setting already helps fast users a lot. A learned waveform must beat this, and not the usual setting.
 
-Outputs with phase noise: [3 m/s](results/baseline_3mps.txt), [30 m/s](results/baseline_30mps.txt), [100 m/s](results/baseline_100mps.txt). Without: [3 m/s](results/baseline_3mps_no_phase_noise.txt), [30 m/s](results/baseline_30mps_no_phase_noise.txt), [100 m/s](results/baseline_100mps_no_phase_noise.txt). Files marked as stopped do not contain all settings, and DFT-s-OFDM is missing.
+Outputs with phase noise: [3 m/s](results/baseline_3mps.txt), [30 m/s](results/baseline_30mps.txt), [100 m/s](results/baseline_100mps.txt). Without: [3 m/s](results/baseline_3mps_no_phase_noise.txt), [30 m/s](results/baseline_30mps_no_phase_noise.txt), [100 m/s](results/baseline_100mps_no_phase_noise.txt).
 
 **11. A learned waveform delivers more data than the best standard signal.** All systems met the same channels. The values are bits per grid position with an ideal code:
 
@@ -74,11 +74,17 @@ The adaptive waveform gains 3.6% (±0.3), 6.5% (±0.2) and 9.5% (±0.2) over the
 
 | Speed | 5 dB | 15 dB | 25 dB |
 |---|---|---|---|
-| 3 m/s | −5.0% (±5.2) | +6.0% (±2.1) | +7.6% (±3.0) |
-| 30 m/s | −4.6% (±5.5) | +2.9% (±2.9) | +9.0% (±1.9) |
-| 100 m/s | −1.7% (±2.3) | +5.0% (±2.7) | +7.0% (±2.9) |
+| 3 m/s | −1.0% (±5.7) | +5.6% (±1.9) | +9.5% (±2.1) |
+| 30 m/s | −1.7% (±3.6) | +4.2% (±2.5) | +7.9% (±2.1) |
+| 100 m/s | −0.7% (±4.1) | +8.3% (±3.2) | +7.7% (±2.8) |
 
-At 5 dB there is no proven difference, but all three values are below zero. The *fixed* learned waveform is clearly worse there (6 to 11%). The cause was not examined. One candidate is that the learned waveforms always carry 6 bits per position, while the standard changes to fewer. *Meaning:* an ideal code alone is not enough to judge a waveform, and weak users should stay on the standard. [3 m/s](results/waveform_coded_3mps.txt), [30 m/s](results/waveform_coded_30mps.txt), [100 m/s](results/waveform_coded_100mps.txt)
+All devices use one block size here, the best one for each system. With the best size for each device, the gain is 0.0 to 1.0% (±0.9) at 5 dB and 4.1 to 7.2% (±0.6) at 15 dB. The files also show this value for 25 dB, but it is too low: many devices reach the largest tested block of 4.75 bits per position.
+
+At 5 dB, the *fixed* learned waveform is worse than the standard (5 to 8%). *Meaning:* an ideal code alone is not enough to judge a waveform, and weak users should stay on the standard. [3 m/s](results/waveform_coded_3mps.txt), [30 m/s](results/waveform_coded_30mps.txt), [100 m/s](results/waveform_coded_100mps.txt)
+
+**Why the gain disappears at 5 dB.** The learned waveforms always carry 6 bits per position, while the standard uses 4 at 5 dB. Each bit is then more uncertain, and a real code probably loses more. In an analysis with 1200 other devices and the best block size for each one, the gain falls from 3.7% with an ideal code to 0.3% (±0.6) with the real one. If all devices share one block size, a second effect adds to this: devices in good moments gain most, but those in bad moments decide how many blocks fail. The old min-sum decoder made the loss larger. That the number of bits is the reason is likely, but not proven. [Analysis](results/low_sinr_cause.txt)
+
+**Waveforms with 4 bits are trained, but not finished.** They cover −5 to 7.5 dB. With an *ideal* code, the adaptive one gains 4.4% (±0.3) at 0 dB and 3.7% (±0.3) at 5 dB over the standard signal. A control with 6 bits, trained on the same range, gains the same. So the ideal code sees no difference between 4 and 6 bits. The test with the real code, which decides the question, is still missing. [0 dB](results/waveform_low_sinr_rate_0db.txt), [5 dB](results/waveform_low_sinr_rate_5db.txt)
 
 **17. The stress test shows where the networks fail.** They stay ahead in most cases, also at full bandwidth (4.6% over the standard signal). The exceptions:
 
@@ -100,8 +106,8 @@ At 5 dB there is no proven difference, but all three values are below zero. The 
 
 ## Which results are still missing
 
-* Standard link with DFT-s-OFDM on this project's channels, other SINR values and other delay spreads (WI-3)
-* The cause of the missing gain at 5 dB with the real code (WI-5, WI-6)
+* Standard link on this project's channels at other SINR values and other delay spreads (WI-3)
+* The 4-bit waveforms with the real code at 0 and 5 dB (WI-5, WI-6)
 * Learned waveforms with other random seeds, wider bandwidth in training, and measured instead of exact channel values (WI-4 to WI-6)
 * Gain for a complete cell with many users and real traffic (WI-7)
 * Anything measured on a real radio (WI-9)

@@ -123,7 +123,7 @@ This section connects the goal to requirements, responsible parts, budgets, fail
 | KPI | Definition | Proposed target | Value today |
 |---|---|---|---|
 | **Main** | | | |
-| Net throughput gain | Net throughput compared with the *best* standard OFDM setting, at the same power and bandwidth | Above 0 with statistical confidence, for each channel class | Real code: 3 to 9% more than standard OFDM with an equal decoder at 15 and 25 dB SINR, no gain at 5 dB. One training run |
+| Net throughput gain | Net throughput compared with the *best* standard OFDM setting, at the same power and bandwidth | Above 0 with statistical confidence, for each channel class | Real code: 4 to 10% more than standard OFDM with an equal decoder at 15 and 25 dB SINR, no gain at 5 dB. One training run |
 | Cell edge throughput | Throughput of the weakest 5% of users | Not lower than standard OFDM | Not measured |
 | **Link quality** | | | |
 | BLER | Share of failed blocks, first transmission and after HARQ | 10% for the first transmission, the value used for CQI in 5G [38] | See [Results](16-results.md#observations) |

@@ -14,7 +14,7 @@
 
 **Purpose**: AI dynamically constructs context-aware OFDM-based waveforms over the air (OTA), depending on real-time multipath profiles and mobility indexes, going beyond fixed OFDM configurations as baseline.
 
-**Status**: The current research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent, the standard 5G link and trained neural encoders and decoders exist. In simulation with the real 5G code, the learned waveform delivers 3 to 9% more data than the best standard signal at 15 and 25 dB SINR. At 5 dB no gain is shown. This is one training run with one antenna, and no radio test.
+**Status**: The current research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent, the standard 5G link and trained neural encoders and decoders exist. In simulation with the real 5G code, the learned waveform delivers 4 to 10% more data than the best standard signal at 15 and 25 dB SINR. At 5 dB no gain is shown. This is one training run with one antenna, and no radio test.
 
 # Contents
 
@@ -249,7 +249,7 @@ All results come from this repository's simulations and calculations. None is fr
 * **PAPR:** 7.5 dB for DFT-s-OFDM and 10.7 dB for CP-OFDM with one layer.
 * **LDPC coding chain:** block sizes agree with ten reference channels of 3GPP TS 38.104.
 * **Standard link against 3GPP:** all four tested requirements of TS 38.104 are met. The link reaches 70% of the maximum throughput with about 3 dB less signal than required. Its receiver knows the channel statistics, which a real one must estimate.
-* **Standard link on this project's channels** (15 dB SINR, 100 ns): with 2 pilot symbols it delivers 1.7 bits per resource element at 3 m/s, 1.6 at 30 m/s and 1.1 at 100 m/s. With only 1 pilot symbol it delivers 28% less at 3 m/s and 65% less at 100 m/s. **This differs from the ideal calculation in section 1,** which leaves out phase noise. The strength of the phase noise is an assumption, so this is not a final value. With 3 pilot symbols shared with data, it delivers 50% more than with 2 full ones at 100 m/s.
+* **Standard link on this project's channels** (15 dB SINR, 100 ns): with 2 pilot symbols it delivers 1.6 bits per resource element at 3 m/s, 1.6 at 30 m/s and 1.1 at 100 m/s. With only 1 pilot symbol it delivers 27% less at 3 m/s and 67% less at 100 m/s. **This differs from the ideal calculation in section 1,** which leaves out phase noise. The strength of the phase noise is an assumption, so this is not a final value. With 3 pilot symbols shared with data, it delivers 44% more than with 2 full ones at 100 m/s. DFT-s-OFDM delivers 12 to 17% less than CP-OFDM here, if its power advantage is not used.
 
 **Learned waveform**
 
@@ -257,7 +257,8 @@ The training is finished. All values come from the complete simulator, averaged 
 
 * **Adaptive waveform instead of the best standard signal, both with a neural decoder:** 3.6% more data at 5 dB SINR, 6.5% at 15 dB, 9.5% at 25 dB.
 * **What following the channel adds** to one fixed learned waveform: 3.9% at 5 dB, but only 0.8% at 15 dB and 0.9% at 25 dB. At high SINR, most of the gain comes from the learned signal itself.
-* **With the real LDPC code** (3, 30 and 100 m/s): the adaptive waveform delivers 3 to 6% more at 15 dB and 7 to 9% more at 25 dB. **At 5 dB no gain is shown:** the values are 2 to 5% *below* the standard, within an uncertainty of 2 to 6 points.
+* **With the real LDPC code** (3, 30 and 100 m/s): the adaptive waveform delivers 4 to 8% more at 15 dB and 8 to 10% more at 25 dB. **At 5 dB no gain is shown:** the values are 1 to 2% *below* the standard, within an uncertainty of 4 to 6 points.
+* **Why the gain disappears at 5 dB:** the real code loses more with the learned waveform than with the standard. The likely reason is that the learned one always sends 6 bits per position, and the standard only 4, so every single bit is very uncertain. Waveforms with 4 bits are trained, but not yet tested with the real code.
 * **Neural decoder instead of the classical receiver, same standard signal:** 2.7% more at 5 dB, 8.6% at 15 dB, 9.7% at 25 dB.
 * **Two pairs of speed and delay that were never trained:** 4.2% more at 5 dB, 7.6% at 15 dB and 8.1% at 25 dB. The gain holds there.
 * **Speed:** the gain does not clearly grow with speed. This expectation is not confirmed.
@@ -295,7 +296,7 @@ Details: [users and traffic](docs/15-users-and-traffic.md), [operator benefits a
 
 # 10. Open problems
 
-1. **The main idea is only partly supported.** The gain disappears at 5 dB SINR with the real code, and the cause is not known yet. Following the channel adds little at high SINR. All results come from one training run, one antenna and exact channel statistics.
+1. **The main idea is only partly supported.** The gain disappears at 5 dB SINR with the real code. The likely cause is too many bits per position. Whether 4 bits help is not known yet. Following the channel adds little at high SINR. All results come from one training run, one antenna and exact channel statistics.
 2. **Low speed cannot be measured from SRS alone.** The 4 symbols last only 0.14 ms. In that time, the phase noise of the oscillators looks like movement. Without phase noise the error disappears in the simulation. *Possible solution:* compare SRS of different 5 ms cycles.
 3. **One measurement is not enough.** For a single device it varies widely, so the agent needs an average over several cycles. That makes it slower to react.
 4. **One antenna and one layer only.** MU-MIMO is planned with 2 and then 4 devices, one layer each. It needs a channel model with angles.
@@ -433,7 +434,7 @@ Today, E/// follows below ways in short ...
 
 * **Measuring the mobility is difficult.** Low speed cannot be read from a single sounding signal yet.
 
-* **A learned waveform can carry more data in simulation.** With the real code and the same decoder, it beats the best standard signal by 3 to 9% at 15 and 25 dB SINR.
+* **A learned waveform can carry more data in simulation.** With the real code and the same decoder, it beats the best standard signal by 4 to 10% at 15 and 25 dB SINR.
 
 **What is not shown?**
 
