@@ -30,6 +30,8 @@ Adaptive-waveform/
 │   ├── agent.yaml              Safety limits and learning settings (exists)
 │   ├── impairments.yaml        Frequency, timing and phase errors, power amplifier (exists)
 │   ├── link_budget.yaml        Power, noise figure and margins (exists)
+│   ├── training.yaml           Networks and their training (exists)
+│   ├── robustness.yaml         Stress cases for trained networks (exists)
 │   └── experiments/            One file per experiment, such as wi3_baselines.yaml
 ├── src/adaptive_waveform/
 │   ├── config.py               Loads and validates the configuration files
@@ -51,13 +53,13 @@ Adaptive-waveform/
 │   │   ├── beamforming.py      Precoding, combining and PRG handling
 │   │   └── lmmse.py            Conventional receiver (exists)
 │   ├── models/
-│   │   ├── encoder.py          Neural encoder (transmitter), fixed or conditioned
-│   │   ├── decoder.py          Neural decoder (receiver), single or multi-user
-│   │   ├── autoencoder.py      Joins encoder, channel and decoder for training
+│   │   ├── encoder.py          Neural encoder, fixed or conditioned (exists)
+│   │   ├── decoder.py          Neural decoder for one user (exists)
 │   │   └── adapter.py          Channel adapter
 │   ├── training/
-│   │   ├── losses.py           Rate objective with PAPR and ACLR penalties
-│   │   ├── trainer.py          End-to-end training
+│   │   ├── channel.py          Simplified channel for training (exists)
+│   │   ├── trainer.py          End-to-end training (exists)
+│   │   ├── evaluation.py       Fair comparison in the complete uplink (exists)
 │   │   └── meta.py             Meta-learning
 │   ├── mlops/
 │   │   ├── registry.py         Encoder and decoder pairs with versions
@@ -73,7 +75,7 @@ Adaptive-waveform/
 │   │   ├── simulate.py         Complete link with HARQ (exists)
 │   │   ├── adaptation.py       MCS selection and outer loop (exists)
 │   │   └── fallback.py         Switch to conventional OFDM
-│   ├── metrics.py              BLER, PAPR, EVM, ACLR, latency and net throughput
+│   ├── metrics.py              PAPR and ACLR (exists)
 │   └── ota/                    Software-defined radio interface, capture and synchronization
 ├── cpp/
 │   ├── CMakeLists.txt
@@ -95,8 +97,9 @@ Adaptive-waveform/
 │   ├── make_figures.py         Creates the figures of this document (exists)
 │   ├── link_budget.py          Path loss and range for each waveform (exists)
 │   ├── capacity_tradeoff.py    Ideal capacity limits and effect of load (exists)
-│   ├── train.py                Trains the model named in a configuration file
-│   ├── evaluate.py             Runs a scheme over the channel grid
+│   ├── train_waveforms.py      Trains one encoder and decoder pair (exists)
+│   ├── evaluate_waveforms.py   Compares the trained pairs with the standard (exists)
+│   ├── check_standard_choice.py  Is the standard signal in the comparison good? (exists)
 │   └── plot.py                 Builds figures from saved results
 ├── tests/                      Reference curve, metric and channel statistics checks
 │   └── reference/              Reference values shared by the Python and C++ tests

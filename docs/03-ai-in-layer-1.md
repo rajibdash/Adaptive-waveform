@@ -10,6 +10,7 @@
 
 * [How AI/ML behaves in L1](#how-aiml-behaves-in-l1)
 * [Neural autoencoder: encoder and decoder](#neural-autoencoder-encoder-and-decoder)
+* [The algorithm in this repository](#the-algorithm-in-this-repository)
 
 ## How AI/ML behaves in L1
 
@@ -111,6 +112,64 @@ This differs from an autoencoder for images, which *compresses* data. Here the e
 |---|---|---|
 | Neural decoder only (WI-4) | Receiver | Can work with the standard transmitted signal |
 | Autoencoder (WI-5 and WI-6) | Encoder and decoder | Both ends need matching versions and signaling |
+
+## The algorithm in this repository
+
+This is what the code does today. It is a first small version for one antenna, trained with 4 resource blocks.
+
+### Encoder: a table of signal points
+
+A normal 5G slot uses the same QAM points everywhere, and some positions are pilots. Here, each OFDM symbol has its own points, separately for even and odd subcarriers. That gives a table of 14 × 2 × 64 complex numbers. The 6 bits of a position select one of its 64 points.
+
+* **Pilots are a special case:** if all 64 points of a position are equal, the position carries no data and is a pilot.
+* **Everything between is possible:** points grouped around an offset carry data *and* help to measure the channel. Training decides how much of each is best.
+* **The context changes the table:** a small network turns delay spread, Doppler and SINR into a correction of the table. The *fixed* waveform has no such network and uses one table for all channels.
+* **The power is fixed:** the table is scaled, so that each OFDM symbol has an average power of 1.
+* **Low cost in the device:** the device only looks up points. The network runs once for each new context, not for each slot.
+* **Scrambling:** each position is multiplied by a known phase from the 5G random sequence. Otherwise equal pilots would add up to a high peak.
+
+Code: [encoder.py](../src/adaptive_waveform/models/encoder.py)
+
+### Decoder: a known formula, corrected by a network
+
+The decoder works in two passes. Each pass has four steps:
+
+1. **Estimate the channel** with the LMMSE formula, from what is known about the sent signal. In the first pass this is only the average of each table entry.
+2. **Calculate soft bits** with the exact formula for noise and channel error.
+3. **Correct them** with a small convolutional network that sees the whole slot.
+4. **Guess the sent symbols** from the corrected soft bits. In the second pass they work like additional pilots.
+
+Before training, the network changes nothing, so the decoder starts as a conventional receiver.
+
+Code: [decoder.py](../src/adaptive_waveform/models/decoder.py)
+
+### Training: maximize the delivered bits
+
+Encoder and decoder are trained together. The goal is the rate of the formula in [section 3](#3-the-soft-bits-must-be-honest). The gradient passes through a simplified channel on the OFDM grid. Doppler, amplifier and phase noise inside a symbol are added to it as noise. Tests compare this simplification with the complete simulator. All final results come from the complete simulator.
+
+The training has two parts:
+
+1. **Normal channels:** the known profiles, speeds and delays of `configs/channel.yaml`, from −5 to 25 dB SINR. The base station knows the statistics exactly.
+2. **Changed channels:** half of each batch stays normal. The other half has speeds and delays between the grid points, stronger or weaker interference, other phase noise and amplifier settings, 1 to 8 resource blocks, a remaining frequency error, and errors in the measured context.
+
+Every 100 steps, the pair is tested on two fixed sets of channels, normal and changed. In the second part, a state is kept only if the rate on normal channels has not fallen by more than 0.2%. So robustness is not bought with a hidden loss.
+
+### How robustness is checked
+
+`scripts/evaluate_waveforms.py robustness` changes one thing at a time, as listed in `configs/robustness.yaml`: for example 130 m/s, a very wrong speed estimate, echoes longer than the CP, or the full bandwidth of 51 resource blocks. A pair **fails** a case if it is worse than the classical receiver. Channels that are never trained (two profiles and two pairs of speed and delay) are tested as well.
+
+**Not trained yet:** several antennas and users, repetitions (HARQ), echoes beyond the CP, sudden blockage, partly occupied slots, rounding to 8 bits, and recorded signals of real radios. Each scheme was trained with one random seed, so the spread between training runs is unknown.
+
+Code: [trainer.py](../src/adaptive_waveform/training/trainer.py), [channel.py](../src/adaptive_waveform/training/channel.py), settings in `configs/training.yaml`
+
+### What the comparison assumes
+
+These points apply to all compared systems, unless stated otherwise:
+
+* The receiver knows the channel statistics, the average noise level, and the timing and frequency error of each device. A real one must estimate them.
+* The context is exact and up to date. With measured values, the adaptive waveform would lose some of its gain.
+* The standard signal changes between QPSK, 16QAM and 64QAM and between 2 and 3 pilot symbols. `scripts/check_standard_choice.py` compares this rule with 24 standard settings.
+* PAPR and ACLR are not part of the training. They are checked afterwards.
 
 ---
 

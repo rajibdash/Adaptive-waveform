@@ -1,7 +1,11 @@
 # Author: Rajib Dash
-# Transmit limits for the learned waveforms. Not decided yet; needed before WI-5.
-max_papr_db: null
-# 3GPP definition: wanted power / leaked power, so higher is better. For reference,
-# TS 38.101-1 requires 30 dB for a power class 3 device and TS 38.104 requires 45 dB
-# for a base station (general cases).
-min_aclr_db: null
+# Transmit limits for the learned waveforms. Agreed on 2026-12-25.
+
+# The learned waveform must not have a higher PAPR than CP-OFDM. This is the value of
+# CP-OFDM with 51 resource blocks: 99th percentile over OFDM symbols, scripts/
+# check_papr_precoding.py. With another bandwidth, compare with CP-OFDM of equal bandwidth.
+max_papr_db: 10.7
+# 3GPP definition: wanted power / leaked power, so higher is better. Limit of
+# TS 38.101-1 Table 6.5.2.4.1-2 for a power class 3 device. A base station needs 45 dB
+# (TS 38.104, general case).
+min_aclr_db: 30.0

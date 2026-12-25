@@ -26,7 +26,7 @@
 |---|---|---|---|
 | 0. Foundation | WI-2, first part of WI-14 | Channel, impairments, context estimate, agent with safety rules | Working. Open points are in [Limitations](12-evidence-and-limitations.md#limitations) |
 | 1. Baselines | WI-1, WI-3, WI-4 | Standard links with coding, and a neural receiver | **Next** |
-| 2. Fixed learned waveform | WI-5 | One learned waveform within PAPR and ACLR limits | Needs limits and a GPU |
+| 2. Fixed learned waveform | WI-5 | One learned waveform within PAPR and ACLR limits | Training is running |
 | 3. Conditioned waveform | WI-6, WI-8 | The waveform follows the context | Open |
 | 4. Complete system | WI-7, WI-12, WI-13, WI-14 | Signaling, scheduler, handover, MLOps, MU-MIMO | Open |
 | 5. Real radio | WI-9, WI-11, WI-10 | Real-time code, radio tests, publication | Needs radio hardware |
@@ -49,7 +49,7 @@ This section connects the goal to requirements, responsible parts, budgets, fail
 | SR-6 | offer a learned waveform only if time and decoder capacity are available | `test_learned_waveform_needs_capacity_and_time` | **Passed** |
 | SR-7 | measure delay and Doppler within 10%, and SINR within 1 dB, at normal SINR | `check_channel.py`, `check_sounding.py` | **Not met for one device.** Passed only as an average over many channels |
 | SR-8 | react to a sudden blockage within 10 ms after the limit is crossed | `check_blockage.py` | **Not met**: slowest case 15 ms |
-| SR-9 | meet the PAPR, ACLR and EVM limits | WI-5 | Open, limits missing |
+| SR-9 | meet the PAPR, ACLR and EVM limits | WI-5 | Open. PAPR and ACLR limits are set, EVM is missing |
 | SR-10 | decode within the processing time | WI-4, WI-11 | Open |
 | SR-11 | work with devices that do not support the feature | WI-7 | Open |
 | SR-12 | keep encoder and decoder versions equal | WI-12 | Open |
@@ -130,7 +130,7 @@ This section connects the goal to requirements, responsible parts, budgets, fail
 | Required SINR | SINR needed for that BLER | Lower than standard, or within the limit in [Capacity trade-off](06-link-and-capacity.md#capacity-trade-off) | Limits calculated |
 | Pilot overhead | Share of symbols used for DM-RS | Below 7.1% (2 symbols shared with data) | 14.3% with 2 full symbols, 7.1% if shared with data |
 | **Radio quality** | | | |
-| PAPR | Peak power divided by average power, 99th percentile | Limit open | 10.7 dB CP-OFDM, 7.5 dB DFT-s-OFDM, one layer |
+| PAPR | Peak power divided by average power, 99th percentile | Not above CP-OFDM of the same bandwidth | 10.7 dB CP-OFDM, 7.5 dB DFT-s-OFDM, one layer |
 | ACLR | Wanted power divided by leaked power | At least 30 dB for the device [40] | Not measured |
 | EVM | Error of the transmitted symbols | 3GPP limit for each modulation [40] | Not measured |
 | **Adaptation** | | | |

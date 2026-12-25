@@ -17,8 +17,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Link simulation and training. PyTorch has no prebuilt package for Intel Macs,
-# so install this extra on Linux or in the container. The "no-rt" package is
+# Link simulation and training. Recent PyTorch versions have no
+# prebuilt package for Intel Macs, so install this extra on Linux or in the container.
+# On an Intel Mac, a separate environment with torch 2.2.2 and numpy 1.26 also works. The "no-rt" package is
 # Sionna without its ray tracer, which this project does not use yet.
 sim = [
     "sionna-no-rt==2.2.1",

@@ -4,17 +4,17 @@
 
 **Author**: Rajib Dash · Step 18 of 18 · [Glossary](glossary.md) · Numbers such as [5]: [references](references.md)
 
-**In short:** Everything known to be missing, simplified or unverified, layer by layer, with its priority and the way to close it. 88 items: 4 blockers, 23 high, 52 medium and 9 low. The list was compared with the uplink chapters of the 3GPP specifications.
+**In short:** Everything known to be missing, simplified or unverified, layer by layer, with its priority and the way to close it. 89 items: 3 blockers, 23 high, 54 medium and 9 low. The list was compared with the uplink chapters of the 3GPP specifications.
 
 **On this page**
 
-* [Layer 1: physical layer](#layer-1-physical-layer): 29 items, 1 blocker
+* [Layer 1: physical layer](#layer-1-physical-layer): 31 items, 1 blocker
 * [Layer 2: MAC, RLC and PDCP](#layer-2-mac-rlc-and-pdcp): 21 items
 * [Layer 3: RRC and mobility](#layer-3-rrc-and-mobility): 8 items
 * [Interfaces between network parts](#interfaces-between-network-parts): 6 items
 * [AI/ML and model operation](#aiml-and-model-operation): 10 items, 1 blocker
 * [Software, tests and documents](#software-tests-and-documents): 10 items
-* [Decisions needed from people](#decisions-needed-from-people): 4 items, 2 blockers
+* [Decisions needed from people](#decisions-needed-from-people): 3 items, 1 blocker
 * [Check against the 3GPP specifications](#check-against-the-3gpp-specifications)
 
 **Priorities**
@@ -28,7 +28,7 @@
 
 ### Transmitter in the device
 
-* **L1-01 · Medium.** EVM and ACLR are not calculated, so the emission limits cannot be checked. *Close by:* WI-5.
+* **L1-01 · Medium.** ACLR is calculated with a simple amplifier model. EVM is not calculated. *Close by:* WI-5.
 * **L1-02 · Medium.** Power control and power headroom are not modelled. The agent gets a constant value. *Close by:* WI-7.
 * **L1-03 · Medium.** Transmissions of 2 to 7 symbols and stopped transmissions are not simulated. *Close by:* WI-7.
 * **L1-04 · Low.** 256QAM, pi/2-BPSK, PT-RS, frequency hopping, repetition and control bits on PUSCH are missing. *Close by:* When an experiment needs them.
@@ -66,6 +66,8 @@
 * **L1-27 · Medium.** No comparison with Sionna or with measured channels. *Close by:* WI-2, WI-9.
 * **L1-28 · Medium.** The FWA channel is not simulated: static, direct path, high SINR. *Close by:* WI-2.
 * **L1-29 · Low.** IQ imbalance and converter quantization are missing. *Close by:* WI-9.
+* **L1-30 · Medium.** Each slot is simulated alone. Late paths of one slot do not disturb the next one. *Close by:* WI-7.
+* **L1-31 · Medium.** Timing advance is missing. The late arrival of a device is a random value, not the result of a control loop. *Close by:* WI-7.
 
 ## Layer 2: MAC, RLC and PDCP
 
@@ -79,7 +81,7 @@
 
 ### Scheduler
 
-* **L2-06 · High.** There is no scheduler. K2, TDD pattern, grant and data are not simulated slot by slot. *Close by:* WI-7.
+* **L2-06 · High.** There is no scheduler. There is no slot clock: K2, TDD pattern, grant, data and the decoding deadline are not simulated slot by slot. *Close by:* WI-7.
 * **L2-07 · High.** The agent does not know packet size, service class or deadline, except for one "urgent" mark. *Close by:* WI-7.
 * **L2-08 · Medium.** Only one device is handled. Fairness, pairing of users and shared decoder capacity are missing. *Close by:* WI-7, WI-13.
 * **L2-09 · Medium.** There is no traffic or cell load model. *Close by:* WI-7.
@@ -124,14 +126,14 @@
 
 ## AI/ML and model operation
 
-* **AI-01 · Blocker.** There is no neural encoder, neural decoder or training code. *Close by:* WI-4, WI-5.
-* **AI-02 · High.** The honesty (calibration) of soft bits from a network is not checked. *Close by:* WI-4.
+* **AI-01 · Blocker.** The neural encoder, decoder and training code exist, but no result has been measured yet. *Close by:* WI-4, WI-5, WI-6.
+* **AI-02 · High.** The check for honest soft bits (calibration) exists, but has not been run on trained networks. *Close by:* WI-4.
 * **AI-03 · High.** Processing time, memory and energy are estimated by hand only. *Close by:* WI-4, WI-11.
 * **AI-04 · Medium.** Rounding to 8 bits for real-time use is not studied. *Close by:* WI-11.
 * **AI-05 · Medium.** There is no model registry, release check, drift monitor or signed model file. *Close by:* WI-12.
 * **AI-06 · Medium.** No test against manipulated signals or wrong training data. *Close by:* WI-12.
 * **AI-07 · Medium.** Pairing tests between vendors and conformance tests after a model update are not specified. *Close by:* WI-10, WI-12.
-* **AI-08 · High.** A network must work for every number of resource blocks, pilot port, MCS and position of control bits. Training covers none of this yet. *Close by:* WI-4.
+* **AI-08 · High.** A network must work for every number of resource blocks, pilot port, MCS and position of control bits. Training covers only 1 to 8 resource blocks and one pilot port. *Close by:* WI-4.
 * **AI-09 · Medium.** Who trains the encoder and who trains the decoder is open, if device and base station come from different vendors. *Close by:* WI-10, WI-12.
 * **AI-10 · Medium.** The compute cost of the standard receiver is not measured, so the extra cost of a neural decoder cannot be stated. *Close by:* WI-4, WI-11.
 
@@ -150,7 +152,6 @@
 
 ## Decisions needed from people
 
-* **DE-01 · Blocker.** PAPR and ACLR limits. *Close by:* Project owner.
 * **DE-02 · Blocker.** GPU for training, and radio hardware for tests. *Close by:* Project owner.
 * **DE-03 · High.** TDD pattern, KPI targets and antenna stages B to E. *Close by:* Project owner.
 * **DE-04 · Medium.** Cell load levels and the traffic mix. *Close by:* Project owner.

@@ -70,6 +70,13 @@ For normal CP, 3GPP defines 14 OFDM symbols per slot, and the slot shortens as t
 | Uplink data | All 14 symbols of an uplink slot | [39], clause 8.2 |
 | Baseline DM-RS | 2 symbols: symbol 2 or 3, and symbol 11 (mapping type A, one additional position) | [36], Table 6.4.1.1.3-3 |
 
+**Slot start and end in the simulation.** There is no running clock. Each slot is one block of samples with a fixed length:
+
+* **Length:** 88 + 13 × 72 samples of CP and 14 × 1024 samples of symbols are 15,360 samples. At 30.72 MHz this is exactly 0.5 ms.
+* **Start:** the signal of each device arrives 0 to 16 samples late, at most 0.52 µs. This uses part of the 2.34 µs CP. The receiver knows the value and corrects it.
+* **Several slots:** a repetition starts at its real later time, so the channel has moved on.
+* **Missing:** the end of one slot does not overlap the start of the next, there is no timing advance, and a decoder that finishes too late is not noticed. See L1-30, L1-31 and L2-06 in [Technical debt](18-technical-debt.md).
+
 **Diagram 10: from the radio frame to the uplink slot.** The orange slots can carry the adaptive waveform.
 
 ![from the radio frame to the uplink slot](diagrams/10-from-the-radio-frame-to-the-uplink-slot.png)

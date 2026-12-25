@@ -1,0 +1,25 @@
+# Author: Rajib Dash
+# Stress test of the trained encoder and decoder, used by scripts/evaluate_waveforms.py.
+# Each case changes one thing. Most values lie outside the range of the training. All are
+# provisional: they are chosen to stress the networks and are not limits of a standard.
+
+# The normal channel, inside the training range
+normal: {speed_mps: 30, delay_spread_ns: 100, sinr_db: 15}
+
+# condition: the real channel. assumed: what the base station believes, if it is wrong.
+# impairments: other hardware than in impairments.yaml.
+cases:
+  between_grid_points:    {condition: {speed_mps: 45, delay_spread_ns: 180}}
+  below_trained_sinr:     {condition: {sinr_db: -5}}
+  above_trained_speed:    {condition: {speed_mps: 130}}
+  echoes_beyond_cp:       {condition: {delay_spread_ns: 1000}}
+  strong_interference:    {condition: {inr_db: 20}}
+  speed_unknown_too_low:  {condition: {speed_mps: 100}, assumed: {speed_mps: 3}}
+  speed_unknown_too_high: {condition: {speed_mps: 3}, assumed: {speed_mps: 100}}
+  delay_unknown:          {condition: {delay_spread_ns: 300}, assumed: {delay_spread_ns: 30}}
+  sinr_unknown:           {condition: {sinr_db: 10}, assumed: {sinr_db: 20}}
+  more_phase_noise:       {impairments: {phase_noise_linewidth_hz: 200.0}}
+  weaker_amplifier:       {impairments: {power_amplifier: {input_backoff_db: 5.0, smoothness: 2.0}}}
+  frequency_error_left:   {residual_frequency_hz: 100.0}
+  one_resource_block:     {num_resource_blocks: 1}
+  full_bandwidth:         {num_resource_blocks: 51}

@@ -357,6 +357,107 @@ class LinkConfig:
 
 
 @dataclass(frozen=True)
+class RobustConfig:
+    """Second part of the training, with changed channels, hardware and knowledge."""
+
+    steps: int
+    learning_rate: float
+    share: float
+    max_loss: float
+    held_out_margin: float
+    inr_db: tuple
+    phase_noise_linewidth_hz: tuple
+    input_backoff_db: tuple
+    resource_blocks: tuple
+    residual_frequency_hz: float
+    delay_error: float
+    doppler_error_hz: float
+    sinr_error_db: float
+
+    def __post_init__(self):
+        _require(type(self.steps) is int and self.steps >= 0,
+                 "robust steps must be zero or a positive integer")
+        _require(_is_number(self.learning_rate) and self.learning_rate > 0,
+                 "robust learning_rate must be a positive number")
+        for name in ("share", "max_loss", "held_out_margin"):
+            value = getattr(self, name)
+            _require(_is_number(value) and 0 <= value <= 1, f"{name} must be from 0 to 1")
+        for name in ("inr_db", "phase_noise_linewidth_hz"):
+            value = getattr(self, name)
+            _require(isinstance(value, (list, tuple)) and len(value) == 2
+                     and all(map(_is_number, value)) and value[0] <= value[1],
+                     f"{name} must be the lowest and the highest value")
+        _require(self.phase_noise_linewidth_hz[0] >= 0,
+                 "phase_noise_linewidth_hz must not be negative")
+        _require(isinstance(self.input_backoff_db, (list, tuple)) and self.input_backoff_db
+                 and all(map(_is_number, self.input_backoff_db)),
+                 "input_backoff_db must be a list of numbers")
+        _require(isinstance(self.resource_blocks, (list, tuple)) and self.resource_blocks
+                 and all(type(v) is int and v > 0 for v in self.resource_blocks),
+                 "resource_blocks must be a list of positive integers")
+        for name in ("inr_db", "phase_noise_linewidth_hz", "input_backoff_db",
+                     "resource_blocks"):
+            object.__setattr__(self, name, tuple(getattr(self, name)))
+        for name in ("residual_frequency_hz", "delay_error", "doppler_error_hz",
+                     "sinr_error_db"):
+            value = getattr(self, name)
+            _require(_is_number(value) and value >= 0, f"{name} must be zero or positive")
+
+
+@dataclass(frozen=True)
+class TrainingConfig:
+    """Sizes and optimization of the neural networks from ``training.yaml``."""
+
+    num_resource_blocks: int
+    bits_per_symbol: int
+    sinr_db: tuple
+    standard_16qam_sinr_db: float
+    standard_64qam_sinr_db: float
+    standard_third_pilot_sinr_db: float
+    standard_third_pilot_doppler_hz: float
+    encoder_width: int
+    decoder_width: int
+    decoder_blocks: int
+    decoder_passes: int
+    channel_terms: int
+    batch_conditions: int
+    batch_devices: int
+    steps: int
+    learning_rate: float
+    seed: int
+    validation_devices: int
+    robust: RobustConfig
+
+    def __post_init__(self):
+        for name in ("num_resource_blocks", "encoder_width", "decoder_width", "decoder_blocks",
+                     "decoder_passes", "channel_terms", "batch_conditions", "batch_devices",
+                     "steps", "validation_devices"):
+            value = getattr(self, name)
+            _require(type(value) is int and value > 0, f"{name} must be a positive integer")
+        _require(self.bits_per_symbol in (2, 4, 6), "bits_per_symbol must be 2, 4 or 6")
+        _require(self.decoder_width % 4 == 0, "decoder_width must be a multiple of 4")
+        _require(isinstance(self.sinr_db, (list, tuple)) and len(self.sinr_db) == 2
+                 and all(map(_is_number, self.sinr_db))
+                 and self.sinr_db[0] < self.sinr_db[1],
+                 "sinr_db must be the lowest and the highest value")
+        object.__setattr__(self, "sinr_db", tuple(self.sinr_db))
+        for name in ("standard_16qam_sinr_db", "standard_64qam_sinr_db", "standard_third_pilot_sinr_db",
+                     "standard_third_pilot_doppler_hz"):
+            _require(_is_number(getattr(self, name)), f"{name} must be a number")
+        _require(_is_number(self.learning_rate) and self.learning_rate > 0,
+                 "learning_rate must be a positive number")
+        _require(type(self.seed) is int, "seed must be an integer")
+        if not isinstance(self.robust, RobustConfig):
+            object.__setattr__(self, "robust", _build(RobustConfig, self.robust, "robust"))
+
+    def terms(self, system):
+        """Channel terms for a bandwidth. A wider channel has more independent parts."""
+        trained = 12 * self.num_resource_blocks
+        return max(self.channel_terms,
+                   -(-self.channel_terms * system.num_subcarriers // trained))
+
+
+@dataclass(frozen=True)
 class ProjectConfig:
     """All settings. Each field name is also the name of its YAML file."""
 
@@ -366,6 +467,7 @@ class ProjectConfig:
     agent: AgentConfig
     constraints: ConstraintsConfig
     link: LinkConfig
+    training: TrainingConfig
 
 
 def load_config(directory="configs"):

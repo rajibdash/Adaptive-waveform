@@ -17,7 +17,7 @@
 
 * **`docs/results/`** holds the text output of every check. It is in git, and each file starts with the command that made it. `python scripts/make_results.py` creates all of them again.
 * **`docs/figures/`** holds the figures, made by `scripts/make_figures.py`.
-* **`results/`** will hold large files from training, such as model checkpoints. It is created when training starts (WI-4) and is not stored in git. **It does not exist yet, because nothing has been trained.**
+* **`results/`** will hold large files from training, such as model checkpoints. It is created by `scripts/train_waveforms.py` and is not stored in git.
 * **`data/`** holds generated channel data, also not in git.
 
 ## Observations

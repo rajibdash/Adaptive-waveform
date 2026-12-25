@@ -34,7 +34,8 @@ jobs:
           - name: other
             tests: >-
               tests --ignore=tests/test_channel.py --ignore=tests/test_link.py
-              --ignore=tests/test_scripts.py
+              --ignore=tests/test_scripts.py --ignore=tests/test_models.py
+              --ignore=tests/test_training_channel.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,6 +43,30 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - run: pip install -e ".[dev]"
+      - run: pytest -q ${{ matrix.part.tests }}
+
+  networks:
+    # Separate, because these tests need PyTorch. The version without GPU is enough.
+    name: Neural networks, ${{ matrix.part.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - {name: models, tests: tests/test_models.py}
+          - {name: receiver, tests: tests/test_training_channel.py -k classical}
+          - {name: channel, tests: tests/test_training_channel.py -k "not classical"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[dev]"
+      # Without PyTorch the tests would be skipped and look successful
+      - run: python -c "import torch"
       - run: pytest -q ${{ matrix.part.tests }}
 
   cpp:

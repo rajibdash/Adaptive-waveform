@@ -1,0 +1,47 @@
+# Author: Rajib Dash
+# Training of the learned waveforms. All values are provisional.
+num_resource_blocks: 4              # Small, so that training works without a GPU
+bits_per_symbol: 6                  # 64 signal points for each grid position, like 64QAM
+sinr_db: [-5.0, 25.0]               # The same range as in channel.yaml
+
+# The standard signal in the comparison. It changes with the channel like in a 5G network.
+# Limits chosen with scripts/check_standard_choice.py, which compares all settings.
+standard_16qam_sinr_db: -2.5        # QPSK up to this SINR, 16QAM above
+standard_64qam_sinr_db: 7.5         # 64QAM above this SINR
+standard_third_pilot_sinr_db: 17.5  # Three instead of two pilot symbols above this SINR
+standard_third_pilot_doppler_hz: 700.0 # and above this Doppler shift, 60 m/s at 3.5 GHz
+
+# Size of the networks
+encoder_width: 64
+decoder_width: 32
+decoder_blocks: 3
+decoder_passes: 2                   # The decoder repeats its channel estimate with its own result
+channel_terms: 40                   # Numbers that describe the channel of a slot. More are used
+                                    # with more resource blocks, in proportion
+
+# Optimization
+batch_conditions: 8                 # Different channels in one step
+batch_devices: 4                    # Devices for each channel
+steps: 2000
+learning_rate: 2.0e-3
+seed: 1
+validation_devices: 8               # For each channel of the fixed validation sets
+
+# Second part of the training: the same channels, mixed with situations that a real
+# network would also bring. All ranges are provisional.
+robust:
+  steps: 1000
+  learning_rate: 5.0e-4
+  share: 0.5                        # Share of changed channels. The others stay normal
+  max_loss: 0.002                   # A state is kept only if the rate on normal channels is
+                                    # not lower than before by more than this share
+  held_out_margin: 0.25             # Distance to the held-out speeds and delays, as a share
+  inr_db: [0.0, 15.0]               # Strength of the neighbouring cell
+  phase_noise_linewidth_hz: [0.0, 150.0]
+  input_backoff_db: [6.0, 8.0, 11.0]  # Operating points of the amplifier
+  resource_blocks: [1, 4, 8]
+  residual_frequency_hz: 60.0       # Largest frequency error that is left
+  # Errors of the measured context, as standard deviations
+  delay_error: 0.1                  # As a share. Similar to scripts/check_sounding.py
+  doppler_error_hz: 180.0           # One SRS at 30 m/s, see limitation 22 in docs/12
+  sinr_error_db: 1.0                # KPI in docs/11

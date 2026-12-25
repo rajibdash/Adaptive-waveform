@@ -12,9 +12,9 @@
 
 **Author**: Rajib Dash
 
-**Purpose**: AI dynamically constructs context-aware OFDM-based waveforms over the air (OTA), depending on real-time multipath profiles and mobility indexes, going beyond fixed OFDM configurations.
+**Purpose**: AI dynamically constructs context-aware OFDM-based waveforms over the air (OTA), depending on real-time multipath profiles and mobility indexes, going beyond fixed OFDM configurations as baseline.
 
-**Status**: research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent and the standard 5G link exist. No neural network has been trained yet.
+**Status**: The current research project, phase 1 of 5. The channel simulator, the channel measurement, the control agent, the standard 5G link and a first neural encoder and decoder exist. The networks are in training, so there is no result for a learned waveform yet.
 
 # Contents
 
@@ -96,6 +96,15 @@ The project has three levels:
 
 Uplink data (PUSCH) comes first, because the heavy computing is then in the base station and not in the device.
 
+**The study.** One question is examined: does a waveform that knows multipath and mobility deliver more data than the best standard OFDM setting? It is answered in four steps. Each step adds one thing, so the source of any gain is visible:
+
+1. **Classical:** the best standard signal for each channel, with a conventional receiver.
+2. **Standard:** the same signal, with a neural decoder. *Shows the gain of the receiver.*
+3. **Fixed:** one learned waveform for all channels. *Shows the gain of a learned signal.*
+4. **Adaptive:** a learned waveform that follows the context. *Shows the gain of adapting it. This is the main question.*
+
+All four meet the same simulated channels.
+
 # 3. System: who does what, and when
 
 **Who**
@@ -132,17 +141,22 @@ Details: [L1 chain and frame](docs/04-layer-1-chain.md), [radio channels](docs/0
 
 There are two neural networks and one learning controller. They do different jobs at different speeds.
 
-**Encoder (device), runs in each uplink slot**
+**Encoder (device): a table of signal points**
 
-* *Input:* bits after LDPC coding, and the waveform index.
-* *Output:* 612 × 14 complex values, one for each grid position.
-* *Replaces:* QAM mapping, and some or all pilots.
+* Standard OFDM uses the same QAM points everywhere and reserves some positions for pilots. The encoder learns its own 64 points for each OFDM symbol, separately for even and odd subcarriers.
+* A position whose points are all equal is a pilot. Points around an offset carry data *and* help to measure the channel. Training finds the best mixture. **This is how the pilot problem of section 1 is attacked.**
+* Delay spread, Doppler and SINR change the table. The device itself only looks up points.
 
-**Decoder (base station), runs in each uplink slot**
+**Decoder (base station): a known formula, corrected by a network**
 
-* *Input:* the received 612 × 14 grid, the remaining pilots, the noise level and the same waveform index.
-* *Output:* one soft bit (LLR) for each coded bit.
-* *Replaces:* channel estimation, equalization and demapping. The LDPC decoder stays standard.
+* First pass: estimate the channel, calculate soft bits, and correct them with a small neural network.
+* Second pass: use the decoded symbols as additional pilots and repeat. This helps most when the channel changes quickly.
+* The output is one soft bit (LLR) for each coded bit. The LDPC decoder stays standard.
+
+**Training**
+
+* Both networks learn together. The goal is the number of bits that an ideal code could deliver.
+* The first part uses normal channels. The second part adds wrong measurements, other hardware, other interference and other bandwidths, for robustness.
 
 **Control agent (base station), decides at most every 20 ms**
 
@@ -155,12 +169,12 @@ There are two neural networks and one learning controller. They do different job
 * **Weights are frozen in operation.** Training runs offline. The device and the base station only run the finished networks.
 * **The deadline is hard.** A late result is a lost block, so the slowest case counts and not the average.
 * **Soft bits must be honest.** LDPC and HARQ rely on how certain each bit is. An overconfident network does harm even if most bits are right.
-* **The input size changes in each slot,** because the scheduler changes resource blocks and MCS. One network must handle all sizes.
+* **The input size changes in each slot,** because the scheduler changes the resource blocks. One network must handle all sizes.
 * **Encoder and decoder are a pair.** Different versions on the two sides do not understand each other.
 * **Unknown channels are dangerous.** A network may fail suddenly outside its training range. The agent therefore limits where it may be used.
 * **Real training data is biased.** True bits are known only for blocks with a correct CRC, so difficult channels are missing.
 
-Details: [AI/ML in Layer 1](docs/03-ai-in-layer-1.md), [agent and model operation](docs/10-agent-and-mlops.md)
+Details: [algorithm and its assumptions](docs/03-ai-in-layer-1.md#the-algorithm-in-this-repository), [AI/ML in Layer 1](docs/03-ai-in-layer-1.md), [agent and model operation](docs/10-agent-and-mlops.md)
 
 # 5. Difference from 5G today
 
@@ -192,10 +206,9 @@ Details: [safety rules](docs/10-agent-and-mlops.md#waveform-control-agent), [poo
 
 The main measure is **net throughput**: delivered bits after pilots, signaling and failed blocks are subtracted.
 
-The learned waveform must beat both of these, with the same channels, power and bandwidth:
+The adaptive waveform must beat the *classical*, *standard* and *fixed* steps of section 2, with the same channels, power and bandwidth. Beating only the usual 5G setting would prove little, because it is often not the best one.
 
-1. **The best standard OFDM setting for each channel.** Beating only the usual setting would prove little, because section 1 shows that it is often not the best one.
-2. **Standard OFDM with a neural decoder.** Otherwise a gain of the receiver could be mistaken for a gain of the waveform.
+It must also keep two transmit limits: a PAPR not above CP-OFDM (10.7 dB at 51 resource blocks) and an ACLR of at least 30 dB.
 
 If it does not win, the result is still useful: it shows where standard OFDM is good enough.
 
@@ -214,7 +227,9 @@ All results come from this repository's simulations and calculations. None is fr
 * **Standard link against 3GPP:** all four tested requirements of TS 38.104 are met. The link reaches 70% of the maximum throughput with about 3 dB less signal than required. Its receiver knows the channel statistics, which a real one must estimate.
 * **Standard link on this project's channels** (15 dB SINR, 100 ns): with 2 pilot symbols it delivers 1.7 bits per resource element at 3 m/s, 1.6 at 30 m/s and 1.1 at 100 m/s. With only 1 pilot symbol it delivers 28% less at 3 m/s and 65% less at 100 m/s. **This differs from the ideal calculation in section 1,** which leaves out phase noise. The strength of the phase noise is an assumption, so this is not a final value. With 3 pilot symbols shared with data, it delivers 50% more than with 2 full ones at 100 m/s.
 
-The output of every check is saved in `docs/results/`. A `results/` folder for trained models does not exist yet, because nothing has been trained.
+* **Learned waveform:** no result yet. The training is running.
+
+The output of every check is saved in `docs/results/`. Trained models are stored in `results/`, which is not part of the repository.
 
 Details: [results and observations](docs/16-results.md), [evidence](docs/12-evidence-and-limitations.md#evidence-and-facts)
 
@@ -231,20 +246,18 @@ Details: [results and observations](docs/16-results.md), [evidence](docs/12-evid
 
 **One limit was found:** the 3GPP block size formula counts at most 156 data positions in a resource block. Without a new formula, a waveform with no pilots carries no more data than one with a single pilot symbol.
 
-No gain of a learned waveform has been measured yet.
-
 Details: [users and traffic](docs/15-users-and-traffic.md), [operator benefits and costs](docs/17-operator-benefits.md)
 
 # 10. Open problems
 
-1. **The main idea is not proven.** No learned waveform exists.
+1. **The main idea is not proven.** The first learned waveforms are in training.
 2. **Low speed cannot be measured from SRS alone.** The 4 symbols last only 0.14 ms. In that time, the phase noise of the oscillators looks like movement. Without phase noise the error disappears in the simulation. *Possible solution:* compare SRS of different 5 ms cycles.
 3. **One measurement is not enough.** For a single device it varies widely, so the agent needs an average over several cycles. That makes it slower to react.
-4. **PAPR and ACLR limits are not decided.** The encoder cannot be trained without them.
-5. **No GPU and no radio hardware** are available to the project yet.
+4. **One antenna and one layer only.** MU-MIMO is planned with 2 and then 4 devices, one layer each. It needs a channel model with angles.
+5. **No GPU and no radio hardware** are available yet. The networks are therefore small and trained with few resource blocks.
 6. **Link adaptation (OLLA) and the agent have conflicting speeds.** OLLA needs about 70 ms to settle in an example, but the agent may switch after 20 ms.
 
-Details: [all 88 items of technical debt, by layer](docs/18-technical-debt.md), [limitations](docs/12-evidence-and-limitations.md#limitations)
+Details: [all 89 items of technical debt, by layer](docs/18-technical-debt.md), [limitations](docs/12-evidence-and-limitations.md#limitations)
 
 # 11. Plan
 
@@ -273,12 +286,23 @@ python3 -m venv .venv
 .venv/bin/python scripts/make_results.py           # all checks, saved in docs/results/
 ```
 
+The neural networks also need PyTorch. Training takes about an hour for each of the three:
+
+```
+python scripts/train_waveforms.py adaptive         # also: standard, fixed
+python scripts/evaluate_waveforms.py rate          # comparison of the four steps
+python scripts/evaluate_waveforms.py robustness    # unusual channels and wrong measurements
+python scripts/evaluate_waveforms.py radio         # PAPR and ACLR against the limits
+```
+
 * `configs/`: all settings, such as carrier, speeds and limits
 * `src/adaptive_waveform/channel/`: simulated radio channel
 * `src/adaptive_waveform/context.py`: measurement of the context
 * `src/adaptive_waveform/agent/`: control agent
 * `src/adaptive_waveform/phy/`: OFDM, pilots, coding and the standard receiver
 * `src/adaptive_waveform/link/`: complete link with repetition and link adaptation
+* `src/adaptive_waveform/models/`: neural encoder and decoder
+* `src/adaptive_waveform/training/`: training and fair comparison
 * `cpp/`: C++ version, so far only the timing calculations
 
 Details: [project structure](docs/14-project-structure.md)
@@ -345,20 +369,19 @@ Today, E/// follows below ways in short ...
 
 **What is shown**
 
-* **The standard 5G uplink works in simulation.** It covers CP-OFDM and DFT-s-OFDM with pilots, receiver, coding, repetition and link adaptation. It agrees with theory and meets the four 3GPP requirements that were tested. This gives a trusted reference for every later comparison.
-* **The value of more pilots depends on speed.** In the complete link, 3 pilot symbols shared with data deliver about 10% more than 2 full ones at 3 and 30 m/s, and 50% more at 100 m/s. With the assumed phase noise, this one setting was the best tested at all three speeds. That different users need *different* settings is so far shown only by the ideal calculation.
-* **The room for saving pilots is small.** The standard can already send data between the pilots of a single user. A waveform without pilots then has at most 7.7% more positions for data, not 16.7%.
+* **The standard 5G uplink works in simulation** and meets the four tested 3GPP requirements. This gives a trusted reference.
+* **Fast users need more pilots.** The numbers are in section 8. With the assumed phase noise, 3 pilot symbols shared with data were the best tested setting at all three speeds. That different users need *different* settings is so far shown only by the ideal calculation.
+* **The room for saving pilots is small.** Compared with the best standard setting, a waveform without pilots has at most 7.7% more positions for data.
 * **Measuring the mobility is difficult.** Low speed cannot be read from a single sounding signal yet.
 
 **What is not shown**
 
-* **Whether AI can build a better waveform.** No neural network has been trained, so the main question of this project is open.
+* **Whether AI can build a better waveform.** The training is running, so the main question is open.
 * Any gain in a real network, with real radios, many users or several antennas.
 
 **What follows from this**
 
 * Saving pilots alone is not a strong enough reason for a learned waveform. The gain has to come from better symbols and better spreading over time and frequency, above all at high speed.
-* The next step is a small neural encoder and decoder, compared with the standard link under equal conditions.
 * If it does not win, this is also a result: it shows where standard OFDM is good enough.
 
 # 15. Disclaimer

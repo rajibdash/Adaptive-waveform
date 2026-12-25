@@ -80,9 +80,9 @@ All figures are created by `scripts/make_figures.py` from the output of the chec
 
 | # | Limitation | Effect | Planned in |
 |---|---|---|---|
-| 7 | **No learned waveform exists** | The main idea is not proven | WI-5, WI-6 |
+| 7 | **No learned waveform has been measured.** The first ones are in training | The main idea is not proven | WI-5, WI-6 |
 | 8 | The standard receiver is given the true channel statistics and the timing and frequency error of each device | The standard link looks a little better than a real one | WI-3 |
-| 9 | No neural receiver | The learned gain cannot be separated from the receiver gain | WI-4 |
+| 9 | The neural receiver has no measured result yet | The learned gain cannot be separated from the receiver gain | WI-4 |
 | 10 | One measurement in one slot is noisy | In the blockage test, 4 of 200 decisions left the normal waveform without need, and one return took 205 ms. Averaging several slots should help | WI-7 |
 | 11 | Doppler is underestimated with a strong direct path | TDL-D and TDL-E show 18 to 19 Hz instead of 350 Hz. The direct path only shifts the frequency, which synchronization can remove, but the effect on the waveform choice must be tested | WI-6 |
 | 12 | Delay and Doppler are unreliable at low SINR | The agent uses SINR first | WI-7 |
@@ -92,7 +92,7 @@ All figures are created by `scripts/make_figures.py` from the output of the chec
 | 16 | No TDD pattern, cell load or handover in the simulation | Timing gains are only calculated | WI-7 |
 | 17 | C++ covers only the timing values | No real-time L1 | WI-11 |
 | 18 | The Docker image has not been built | Training environment not confirmed | Needs a computer with Docker |
-| 19 | PAPR and ACLR limits are not set | Training of WI-5 cannot start | Decision needed |
+| 19 | PAPR and ACLR are only checked after the training, not part of it | A learned waveform could miss the limits | WI-5 |
 | 20 | No comparison with Sionna | The channel is checked only against theory | WI-2 |
 | 21 | No radio hardware or measured data | Results are simulation only | WI-9 |
 | 22 | The context of a single device is much less accurate than the average over many devices | With one SRS at 30 m/s, the middle 80% of the Doppler estimates lie between 0 and 454 Hz for a true value of 350 Hz. The agent needs averages over several cycles | WI-7 |
